@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lohnt sich's? – Ticket-, Abo- & Saisonkarten-Rechner</title>
+<meta name="description" content="Rechnet aus, ob sich Jahreskarte, KlimaTicket, Saisonkarte oder Abo lohnt, findet die billigste Kombination und zählt mit, wie oft du sie nutzt.">
+<meta property="og:title" content="Lohnt sich's? – Ticket- & Abo-Rechner">
+<meta property="og:description" content="Jahreskarte, KlimaTicket, Skipass, Lime: billigste Kombination finden und Nutzung tracken.">
+<meta name="theme-color" content="#257de0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23257de0'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-weight='700'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#191919;--ink2:#666;--line:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);
+  --accent:#257de0;--accent-ink:#1b64be;--soft:#eef4fc;--good:#0aac23;--good-ink:#006c10;--bad:#dc3c3d;--bad-ink:#b3261e;--warn:#fbb315;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);
+  --accent:#338ced;--accent-ink:#84b9f3;--soft:#14243a;--good-ink:#53c556;--bad-ink:#eb6263;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand h1{margin:0;font-size:20px;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--ink2);font-size:13px}
+.tabs{margin-left:auto;display:flex;background:var(--card);border:1px solid var(--ring);border-radius:10px;padding:3px;gap:2px}
+.tabs button{border:0;background:none;color:var(--ink2);font:inherit;font-size:14px;padding:6px 12px;border-radius:7px;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.tab{display:none}.tab.on{display:block}
+.layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+@media (max-width:640px){header.top{position:static}.tabs{margin-left:0}}
+.card{background:var(--card);border:1px solid var(--ring);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h2 small{font-weight:400;color:var(--ink2);font-size:13px}
+h3.grp{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:16px 4px 6px}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+label{display:inline-flex;align-items:center;gap:6px}
+input,select,button{font:inherit;font-size:14px;color:var(--ink)}
+input[type=number],input[type=text],input[type=date],select{background:var(--bg);border:1px solid var(--ring);border-radius:8px;padding:5px 7px;min-width:0}
+input[type=number]{width:74px}
+input[type=text]{width:100%}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+.btn{border:1px solid var(--ring);background:var(--card);border-radius:8px;padding:6px 11px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:3px 8px;font-size:13px}
+.btn.ghost{border-color:transparent;background:none;color:var(--ink2)}
+.btn.ghost:hover{color:var(--bad-ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+.hz-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.lbl{font-weight:600}
+.cat.off{opacity:.65}
+.cat-h{font-size:15px;cursor:pointer}
+.cat-sum{margin-top:8px;font-size:13px;color:var(--ink2)}
+/* Ergebnis */
+.hero{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-end}
+.hero .big{font-size:48px;font-weight:650;letter-spacing:-.02em;line-height:1}
+.hero .cmp{color:var(--ink2);font-size:14px}
+.good{color:var(--good-ink)}.bad{color:var(--bad-ink)}
+.ico{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:700;color:#fff;flex:none}
+.ico.y{background:var(--good)}.ico.n{background:var(--bad)}.ico.i{background:var(--axis);color:var(--ink)}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.lines li:first-child{border-top:0}
+.lines .nm{flex:1;min-width:0}
+.lines .nm b{font-weight:600}
+.lines .sub{font-size:13px;color:var(--ink2)}
+.lines .amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.cnt{display:inline-block;min-width:34px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-weight:500;color:var(--ink2);font-size:12px;border-bottom:1px solid var(--line);padding:4px 6px}
+table.t td{border-bottom:1px solid var(--line);padding:6px;font-variant-numeric:tabular-nums}
+table.t td.r,table.t th.r{text-align:right;white-space:nowrap}
+.verdict{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.verdict:first-of-type{border-top:0}
+.verdict .body{flex:1}
+.verdict .body p{margin:2px 0;font-size:14px}
+.needs{margin:4px 0 0;padding-left:18px;font-size:14px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--ring);border-radius:6px;padding:0 5px;color:var(--ink2);margin-left:4px;vertical-align:1px}
+.chartbox{position:relative}
+svg.chart{width:100%;height:auto;display:block;touch-action:pan-y}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .axis{stroke:var(--axis);stroke-width:1}
+svg .tick{fill:var(--ink2);font-size:11px;font-variant-numeric:tabular-nums}
+svg .cur{stroke:var(--ink2);stroke-width:1}
+svg .curl{fill:var(--ink2);font-size:11px}
+svg .xh{stroke:var(--axis);stroke-width:1}
+svg path.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg path.ln.main{stroke-width:3}
+svg circle.dot{stroke:var(--card);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--card);border:1px solid var(--ring);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.14);min-width:200px}
+.tip .tr{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tip .tr span:first-child{display:flex;align-items:center;gap:6px}
+.tip i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.tip .best{font-weight:650}
+.steps{margin:8px 0 0;padding-left:18px;font-size:14px}
+details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
+/* Tracker */
+.trgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start}
+.qa{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.qa:first-of-type{border-top:0}
+.qa .nm{flex:1;min-width:0}
+.qa .n{min-width:36px;text-align:center;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.qa .btn{width:38px;height:38px;font-size:20px;padding:0;border-radius:10px}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0}
+.bar>span{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.bar.done>span{background:var(--good)}
+.tk{padding:10px 0;border-top:1px solid var(--line)}
+.tk:first-of-type{border-top:0}
+.tk p{margin:2px 0;font-size:14px}
+.hist{max-height:360px;overflow:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Preise */
+.pcard{border-top:1px solid var(--line);padding:10px 0}
+.pcard:first-of-type{border-top:0}
+.pgrid{display:grid;grid-template-columns:auto minmax(160px,1fr) 110px 130px;gap:8px;align-items:center}
+@media (max-width:640px){.pgrid{grid-template-columns:auto 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;border:1px solid var(--ring);border-radius:20px;padding:2px 8px 2px 5px;cursor:pointer}
+.chip input{width:14px;height:14px}
+.est{font-size:11px;color:var(--ink2)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px}
+#sticky{display:none}
+@media (max-width:980px){#sticky.show{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:6;background:var(--accent);color:#fff;border-radius:12px;padding:10px 14px;justify-content:space-between;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:15px}
+  #sticky a{color:#fff}}
+a{color:var(--accent-ink)}
+.src{font-size:13px;color:var(--ink2)}
+.src li{margin:2px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>Lohnt sich's?</h1><p>Rechner für Tickets, Abos und Saisonkarten, mit Tracker</p></div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="rechner">Rechner</button>
+    <button data-tab="tracker">Tracker</button>
+    <button data-tab="preise">Tickets &amp; Preise</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-rechner" class="tab">
+    <div class="layout">
+      <div id="usage"></div>
+      <div id="results"></div>
+    </div>
+  </section>
+  <section id="tab-tracker" class="tab"><div id="tracker"></div></section>
+  <section id="tab-preise" class="tab"><div id="prices"></div></section>
+</main>
+<div id="sticky"></div>
+<div id="tip" class="tip" hidden></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ================= Hilfsfunktionen ================= */
+const KEY='lohntsich.v1', DAY=864e5;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const isISO=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const iso2t=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const t2iso=t=>new Date(t).toISOString().slice(0,10);
+const fmtDate=t=>{const d=new Date(t);return pad(d.getUTCDate())+'.'+pad(d.getUTCMonth()+1)+'.'+String(d.getUTCFullYear()).slice(2)};
+const fmtISO=s=>isISO(s)?fmtDate(iso2t(s)):'';
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const todayISO=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
+function addMonths(t,m){const d=new Date(t),y=d.getUTCFullYear(),mo=d.getUTCMonth()+m,day=d.getUTCDate();const last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return Date.UTC(y,mo,Math.min(day,last))}
+const fEur=new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'});
+const fEur0=new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const fNum=new Intl.NumberFormat('de-AT',{maximumFractionDigits:1});
+const eur=v=>fEur.format(v), eur0=v=>fEur0.format(v), num=v=>fNum.format(v);
+const desc=(a,b)=>a===b?0:(a<b?1:-1);
+const rng=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ================= Standarddaten (Stand 9.12.2026) ================= */
+function Cat(id,name,group,unit,units,multi,o={}){return Object.assign({id,name,group,unit,units,multi,enabled:true,amount:1,per:'week',perDay:multi?2:1,dist:'even',block:6,from:'',to:''},o)}
+function Prod(id,name,cats,price,o={}){return Object.assign({id,name,cats,price,enabled:true,type:'pass',validity:'rolling',days:30,from:'',to:'',cover:'free',coverValue:0,bundleUnit:'day',n:10,note:'',est:false},o)}
+function defaults(){
+  return {
+    v:1,
+    horizon:{start:todayISO(),months:12},
+    cats:[
+      Cat('wien','Öffis Wien (Kernzone)','Öffis & Bahn','Fahrt','Fahrten',true,{amount:5,per:'week',perDay:2,dist:'weekdays'}),
+      Cat('bahn','Bahn Österreich (Fernverkehr)','Öffis & Bahn','Fahrt','Fahrten',true,{amount:6,per:'total',perDay:2,dist:'even'}),
+      Cat('region','Öffis NÖ & Burgenland (Region)','Öffis & Bahn','Fahrt','Fahrten',true,{enabled:false,amount:2,per:'month',perDay:2}),
+      Cat('scooter','E-Scooter (Lime)','Sharing','Fahrt','Fahrten',true,{amount:2,per:'week',perDay:1,from:'2027-03-15',to:'2027-10-31'}),
+      Cat('ski_kitz','Ski KitzSki (Kitzbühel, Kirchberg …)','Ski 2026/27','Skitag','Skitage',false,{amount:8,per:'total',dist:'weekend',from:'2026-12-19',to:'2027-04-05'}),
+      Cat('ski_tirol','Ski Tirol sonst (z. B. SkiWelt)','Ski 2026/27','Skitag','Skitage',false,{amount:3,per:'total',dist:'weekend',from:'2026-12-19',to:'2027-04-05'}),
+      Cat('ski_sbg','Ski Salzburg (Saalbach, Ski amadé …)','Ski 2026/27','Skitag','Skitage',false,{amount:6,per:'total',dist:'blocks',block:6,from:'2027-02-01',to:'2027-03-15'})
+    ],
+    products:[
+      Prod('wl_einzel','Einzelfahrt Wien (digital)',['wien'],3.10,{type:'single',note:'Tarif ab 1.1.2027 · Papier 3,30 €'}),
+      Prod('wl_24h','24 Stunden Wien (digital)',['wien'],10.10,{days:1,note:'Papier 10,60 €'}),
+      Prod('wl_7t','7 Tage Wien (digital)',['wien'],26.10,{days:7,note:'Startdatum frei wählbar · Papier 30,00 €'}),
+      Prod('wl_31t','31 Tage Wien (digital)',['wien'],67.50,{days:31,note:'Startdatum frei wählbar · Papier 77,60 €'}),
+      Prod('wl_jk','Jahreskarte Wien',['wien'],483.10,{days:365,note:'Einmalzahlung ab 1.1.2027 (monatlich 524,40 €). Mit Start bis 1.12.2026 galten noch 461 € (digital) bzw. 467 €'}),
+      Prod('oebb_einzel','Bahnticket Standard (Ø pro Fahrt)',['bahn'],45,{type:'single',est:true,note:'Durchschnittspreis deiner Strecken eintragen'}),
+      Prod('oebb_vc','Vorteilscard Classic',['bahn'],73,{days:365,cover:'percent',coverValue:50,note:'50 % auf ÖBB-Standardtickets (nicht auf Sparschiene)'}),
+      Prod('reg_einzel','Einzelticket Region (Ø)',['region'],6,{type:'single',est:true,note:'Durchschnittspreis deiner Strecken eintragen'}),
+      Prod('kt_region','KlimaTicket Region (NÖ + Bgld)',['region'],570,{days:365,note:'Preis 2027 · ohne Wien'}),
+      Prod('kt_metro','KlimaTicket MetropolRegion',['wien','region'],1053.10,{days:365,note:'Wien + NÖ + Burgenland (VOR) · Preis 2027'}),
+      Prod('kt_oe','KlimaTicket Ö Classic',['wien','bahn','region'],1400,{days:365,note:'Mit Start bis 31.12.2026 · ab 2027 laut Medienberichten 1.428 € · Jugend/Senior 1.050 €'}),
+      Prod('lime_ride','Lime-Fahrt (Ø 10 min)',['scooter'],4.00,{type:'single',est:true,note:'≈ 1 € Entsperren + 10 min × 0,30 € · Preis in der App prüfen'}),
+      Prod('lime_prime','LimePrime (Fahrt-Flatrate)',['scooter'],0.99,{days:30,cover:'fixed',coverValue:1.5,est:true,note:'Beispielwerte aus Deutschland (0,99 €/Monat, Fahrt bis 20 min 1,50 €) · Wien-Preis in der App prüfen'}),
+      Prod('lime_200','Lime-Minutenpaket 200 min',['scooter'],21.99,{days:30,cover:'quota',coverValue:20,est:true,note:'200 min ≈ 20 Fahrten à 10 min, 30 Tage gültig'}),
+      Prod('kitz_tag','Tageskarte KitzSki',['ski_kitz'],83,{type:'single',note:'Hauptsaison 20.12.–13.3. · Vorteilssaison 76 €, Sparsaison 69 €'}),
+      Prod('kitz_6t','6-Tage-Karte KitzSki',['ski_kitz'],423,{days:6,note:'Hauptsaison'}),
+      Prod('kitz_card','KitzSki Card (Saisonkarte)',['ski_kitz'],1025,{validity:'fixed',from:'2026-11-06',to:'2027-04-05',note:'Normalpreis ab 9.12.2026 (Vorverkauf war 920 €) · inkl. Sommer-Bergbahnen'}),
+      Prod('skiwelt_tag','Tageskarte SkiWelt (ca.)',['ski_tirol'],78,{type:'single',est:true,note:'Schätzwert, aktuellen Preis prüfen'}),
+      Prod('sbg_tag','Tageskarte Saalbach / Ski amadé (ca.)',['ski_sbg'],80,{type:'single',est:true,note:'Schätzwert, aktuellen Preis prüfen'}),
+      Prod('ssc','SuperSkiCard Premium 26/27',['ski_kitz','ski_tirol','ski_sbg'],1190,{validity:'fixed',from:'2026-10-10',to:'2027-05-03',note:'Normalpreis ab 4.12.2026 (Vorverkauf 1.049 €) · 23 Skiregionen in Salzburg & Tirol'}),
+      Prod('ssc10','SuperSkiCard 10 Tage flexibel',['ski_kitz','ski_tirol','ski_sbg'],810,{type:'bundle',bundleUnit:'day',n:10,validity:'fixed',from:'2026-10-10',to:'2027-05-03',note:'10 frei wählbare Skitage · Normalpreis'}),
+      Prod('snowcard','Snow Card Tirol 26/27',['ski_kitz','ski_tirol'],1227,{validity:'fixed',from:'2026-10-01',to:'2027-05-03',note:'90+ Skigebiete in Tirol · Vorverkauf war 1.080 €'})
+    ],
+    log:[], owned:[],
+    ui:{tab:'rechner',chartCat:'wien'}
+  };
+}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.cats)&&Array.isArray(s.products))return migrate(s)}catch(e){}
+  return defaults();
+}
+function migrate(s){
+  const d=defaults();
+  s.horizon=Object.assign({},d.horizon,s.horizon||{});
+  s.cats=s.cats.map(c=>Object.assign(Cat(c.id,c.name,c.group,c.unit,c.units,!!c.multi),c));
+  s.products=s.products.map(p=>Object.assign(Prod(p.id,p.name,p.cats||[],p.price),p));
+  s.log=Array.isArray(s.log)?s.log:[]; s.owned=Array.isArray(s.owned)?s.owned:[];
+  s.ui=Object.assign({},d.ui,s.ui||{});
+  return s;
+}
+let S=load();
+const UI={trDate:todayISO(),own:{prodId:'',name:'',price:'',start:todayISO(),end:'',cats:[]}};
+let saveTimer; function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},150)}
+
+/* ================= Rechenkern ================= */
+function horizon(st){const h0=isISO(st.horizon.start)?iso2t(st.horizon.start):iso2t(todayISO());const h1=addMonths(h0,Math.max(1,+st.horizon.months||12));return {h0,H:Math.round((h1-h0)/DAY)}}
+const isRolling=p=>(p.validity||'rolling')!=='fixed';
+const catById=id=>S.cats.find(c=>c.id===id);
+
+// Kandidaten-Tage einer Nutzung (Zeitraum + Wochentags-Filter)
+function candidates(c,h0,H){
+  let a=0,b=H-1;
+  if(isISO(c.from))a=Math.max(a,Math.round((iso2t(c.from)-h0)/DAY));
+  if(isISO(c.to))b=Math.min(b,Math.round((iso2t(c.to)-h0)/DAY));
+  const cand=[];
+  for(let d=a;d<=b;d++){const wd=new Date(h0+d*DAY).getUTCDay(),we=wd===0||wd===6;
+    if(c.dist==='weekend'&&!we)continue; if(c.dist==='weekdays'&&we)continue; cand.push(d)}
+  return {cand,span:Math.max(0,b-a+1)};
+}
+const targetT=(c,span,amount)=>{const x=+amount||0;return c.per==='week'?x*span/7:c.per==='month'?x*span/30.4375:x};
+// Erzeugt einen Kalender: u[d] = Anzahl Nutzungen an Tag d
+function genUsage(c,h0,H,amount,extra=0){
+  const u=new Float64Array(H);const {cand,span}=candidates(c,h0,H);const C=cand.length;
+  const per=c.multi?Math.max(0,+c.perDay||0):1;
+  const T=Math.min(C,Math.round(Math.max(0,targetT(c,span,amount))+extra));
+  if(T<=0||!per)return u;
+  if(c.dist==='blocks'){
+    const L=Math.max(1,Math.round(+c.block||1)),nb=Math.ceil(T/L);let left=T;
+    for(let k=0;k<nb;k++){const len=Math.min(L,left);left-=len;const center=Math.floor((k+.5)*C/nb);const s=Math.max(0,Math.min(C-len,center-Math.floor(len/2)));for(let j=0;j<len;j++)u[cand[s+j]]=per}
+    let have=0;for(const d of cand)if(u[d])have++;
+    for(const d of cand){if(have>=T)break;if(!u[d]){u[d]=per;have++}}
+  }else{
+    for(let k=0;k<T;k++)u[cand[Math.floor((k+.5)*C/T)]]=per;
+  }
+  return u;
+}
+function prodWindow(p,h0,H){
+  if(isRolling(p))return [0,H-1];
+  const a=isISO(p.from)?Math.round((iso2t(p.from)-h0)/DAY):0,b=isISO(p.to)?Math.round((iso2t(p.to)-h0)/DAY):H-1;
+  return [Math.max(0,a),Math.min(H-1,b)];
+}
+function buildModel(st,opt={}){
+  const {h0,H}=horizon(st);
+  const cats=st.cats.filter(c=>c.enabled);
+  const idx=new Map(cats.map((c,i)=>[c.id,i]));
+  const usage=cats.map(c=>genUsage(c,h0,H,opt.amounts&&c.id in opt.amounts?opt.amounts[c.id]:c.amount,(opt.extra&&opt.extra[c.id])||0));
+  const prods=st.products.filter(p=>p.enabled!==false&&(+p.price)>=0&&p.cats.some(id=>idx.has(id)));
+  const perUse=cats.map(()=>Infinity),single=cats.map(()=>null);
+  for(const p of prods)if(p.type==='single')for(const id of p.cats){const i=idx.get(id);if(i!=null&&+p.price<perUse[i]){perUse[i]=+p.price;single[i]=p}}
+  const catPasses=cats.map(()=>[]),globals=[];
+  for(const p of prods){
+    if(p.type==='single')continue;
+    const pc=p.cats.map(id=>idx.get(id)).filter(i=>i!=null);
+    const w=prodWindow(p,h0,H);if(w[1]<w[0])continue;
+    if(p.type==='pass'&&pc.length===1)catPasses[pc[0]].push({p,w});else globals.push({p,pc,w});
+  }
+  // Komponenten: Bereiche, die über Kombi-Tickets zusammenhängen, werden gemeinsam optimiert
+  const par=cats.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
+  for(const g of globals)for(let k=1;k<g.pc.length;k++)par[find(g.pc[k])]=find(g.pc[0]);
+  const cm=new Map();cats.forEach((_,i)=>{const r=find(i);if(!cm.has(r))cm.set(r,{cats:[],globals:[]});cm.get(r).cats.push(i)});
+  globals.forEach((g,gi)=>cm.get(find(g.pc[0])).globals.push(gi));
+  return {h0,H,cats,idx,usage,prods,perUse,single,catPasses,globals,comps:[...cm.values()]};
+}
+// Dynamische Programmierung: billigste Abdeckung eines Bereichs mit Einzel + Zeitkarten
+function catDP(H,passList,u,pu,o={}){
+  const P=new Float64Array(H+1),U=new Float64Array(H+1);
+  for(let d=0;d<H;d++){P[d+1]=P[d]+(u[d]?u[d]*(isFinite(pu[d])?pu[d]:0):0);U[d+1]=U[d]+u[d]}
+  const pp=[];
+  for(const x of passList){
+    const p=x.p;if(o.exclude&&o.exclude.has(p.id))continue;if(o.only&&o.only!==p.id)continue;
+    const cv=p.cover||'free',v=+p.coverValue||0;let F=null;
+    if(cv==='fixed'){F=new Float64Array(H+1);for(let d=0;d<H;d++)F[d+1]=F[d]+(u[d]?u[d]*Math.min(v,isFinite(pu[d])?pu[d]:v):0)}
+    const resid=(s,i)=>{
+      if(cv==='percent')return (P[i]-P[s])*v/100;
+      if(cv==='fixed')return F[i]-F[s];
+      if(cv==='quota'){const n=U[i]-U[s],ex=n-v;return ex>0&&n>0?ex*(P[i]-P[s])/n:0}
+      return 0};
+    pp.push({p,price:+p.price||0,rolling:isRolling(p),D:Math.max(1,Math.round(+p.days||1)),a:x.w[0],b:x.w[1],resid});
+  }
+  const dp=new Float64Array(H+1),ch=new Int16Array(H+1).fill(-1),st=new Int32Array(H+1);
+  for(let i=1;i<=H;i++){
+    const d=i-1;let best,c=-1,s0=i-1;
+    if(!u[d])best=dp[i-1];else best=!o.noPayg&&isFinite(pu[d])?dp[i-1]+u[d]*pu[d]:Infinity;
+    for(let j=0;j<pp.length;j++){const q=pp[j];let s;
+      if(q.rolling)s=Math.max(0,i-q.D);else{if(i!==q.b+1)continue;s=q.a}
+      const val=dp[s]+q.price+q.resid(s,i);if(val<best-1e-9){best=val;c=j;s0=s}}
+    dp[i]=best;ch[i]=c;st[i]=s0;
+  }
+  const segs=[];let paygUses=0,paygCost=0,i=H;
+  while(i>0){
+    if(ch[i]<0){const d=i-1;if(u[d]&&pu[d]>0&&isFinite(pu[d])){paygUses+=u[d];paygCost+=u[d]*pu[d]}i--}
+    else{segs.push({j:ch[i],s:st[i],i});i=st[i]}
+  }
+  segs.reverse();
+  // Aufeinanderfolgende gleiche Zeitkarten lückenlos ab dem ersten Nutzungstag anordnen (gleiche Kosten, sinnvollere Kaufdaten)
+  const buys=[];
+  for(let k=0;k<segs.length;){
+    const q=pp[segs[k].j];let m=k+1;
+    if(q.rolling&&(q.p.cover||'free')!=='quota')while(m<segs.length&&segs[m].j===segs[k].j&&U[segs[m].s]===U[segs[m-1].i])m++; // nur nutzungsfreie Tage dazwischen
+    const A=segs[k].s,B=segs[m-1].i,out=[];
+    if(q.rolling){let d=A;while(d<B){while(d<B&&!u[d])d++;if(d>=B)break;const e=Math.min(B,d+q.D);out.push({p:q.p,s:d,e:Math.min(H-1,d+q.D-1),price:q.price,resid:q.resid(d,e),uses:U[e]-U[d]});d=e}}
+    if(!q.rolling||out.length!==m-k){out.length=0;for(let t=k;t<m;t++){const g=segs[t];let s1=g.s;if(q.rolling)while(s1<g.i-1&&!u[s1])s1++;
+      out.push({p:q.p,s:s1,e:q.rolling?Math.min(H-1,s1+q.D-1):q.b,price:q.price,resid:q.resid(g.s,g.i),uses:U[g.i]-U[g.s]})}}
+    buys.push(...out);k=m;
+  }
+  return {cost:dp[H],buys,paygUses,paygCost,uses:U[H]};
+}
+// Bewertet eine feste Auswahl von Kombi-Tickets / Kontingenten für eine Komponente
+function evalComp(M,comp,assign,o){
+  const H=M.H;let cost=0;const gb=[],pu={},u={};
+  for(const ci of comp.cats){pu[ci]=new Float64Array(H).fill(M.perUse[ci]);u[ci]=Float64Array.from(M.usage[ci])}
+  comp.globals.forEach((gi,k)=>{
+    const n=assign[k];if(!n)return;const g=M.globals[gi],p=g.p,[a,b]=g.w,val={};let uses=0;
+    if(p.type==='pass'){
+      const rep=isRolling(p)?Math.ceil(H/Math.max(1,Math.round(+p.days||1))):1;
+      const cv=p.cover||'free',v=+p.coverValue||0;
+      for(const ci of g.pc){let s=0;for(let d=a;d<=b;d++){const x=pu[ci][d];if(u[ci][d]){uses+=u[ci][d];s+=u[ci][d]*(isFinite(x)?x:0)}pu[ci][d]=cv==='percent'?x*v/100:cv==='fixed'?Math.min(x,v):0}val[ci]=s}
+      cost+=rep*p.price;gb.push({p,count:rep,price:rep*p.price,a,b,uses,val});
+    }else{
+      const per=Math.max(1,Math.round(+p.n||1)),cap=n*per,cand=[];
+      for(const ci of g.pc)for(let d=a;d<=b;d++)if(u[ci][d]>0&&pu[ci][d]>0)cand.push([ci,d,u[ci][d]*pu[ci][d],pu[ci][d]]);
+      let left=cap;
+      if(p.bundleUnit==='use'){cand.sort((x,y)=>desc(x[3],y[3]));for(const [ci,d,,x] of cand){if(left<=0)break;const t=Math.min(left,u[ci][d]);u[ci][d]-=t;left-=t;uses+=t;val[ci]=(val[ci]||0)+t*(isFinite(x)?x:0)}}
+      else{cand.sort((x,y)=>desc(x[2],y[2]));for(const [ci,d,,x] of cand){if(left<=0)break;uses+=u[ci][d];val[ci]=(val[ci]||0)+u[ci][d]*(isFinite(x)?x:0);u[ci][d]=0;left--}}
+      cost+=n*p.price;gb.push({p,count:n,price:n*p.price,a,b,uses,val,used:cap-left,cap});
+    }
+  });
+  const res={};
+  for(const ci of comp.cats){res[ci]=catDP(H,M.catPasses[ci],u[ci],pu[ci],o);cost+=res[ci].cost}
+  return {cost,gb,res};
+}
+function optionsFor(M,gi,o){
+  const g=M.globals[gi],p=g.p,f=o.force||{};
+  if(o.exclude&&o.exclude.has(p.id))return [0];
+  let tot=0,days=0;for(const ci of g.pc)for(let d=g.w[0];d<=g.w[1];d++){const x=M.usage[ci][d];if(x>0){tot+=x;days++}}
+  if(p.type==='pass'){if(p.id in f)return [f[p.id]?1:0];return tot>0?[0,1]:[0]}
+  const maxK=Math.min(30,Math.ceil((p.bundleUnit==='use'?tot:days)/Math.max(1,Math.round(+p.n||1))));
+  if(p.id in f)return f[p.id]?rng(1,Math.max(1,maxK)):[0];
+  return rng(0,maxK);
+}
+function optimizeComp(M,comp,o={}){
+  const opts=comp.globals.map(gi=>optionsFor(M,gi,o));
+  const total=opts.reduce((a,x)=>a*x.length,1);let best=null;
+  const consider=as=>{const r=evalComp(M,comp,as,o);if(!best||r.cost<best.cost-1e-9)best=r};
+  if(total<=2500){
+    const ix=opts.map(()=>0);
+    for(;;){consider(ix.map((k,j)=>opts[j][k]));let j=0;while(j<ix.length){ix[j]++;if(ix[j]<opts[j].length)break;ix[j]=0;j++}if(j===ix.length)break}
+  }else{ // Fallback: Koordinatensuche
+    let cur=opts.map(x=>x[0]);consider(cur);
+    for(let r=0;r<6;r++){let imp=false;for(let j=0;j<opts.length;j++)for(const v of opts[j]){if(v===cur[j])continue;const t=cur.slice();t[j]=v;const before=best.cost;consider(t);if(best.cost<before-1e-9){cur=t;imp=true}}if(!imp)break}
+  }
+  return best;
+}
+function optimize(M,o={}){
+  let cost=0;const gb=[],res=[];
+  for(const comp of M.comps){const r=optimizeComp(M,comp,o);cost+=r.cost;gb.push(...r.gb);for(const ci in r.res)res[ci]=r.res[ci]}
+  return {cost,gb,res};
+}
+const compOfCat=(M,ci)=>M.comps.find(c=>c.cats.includes(ci));
+const compOfGlobal=(M,gi)=>M.comps.find(c=>c.globals.includes(gi));
+function maxWindow(u,D){let s=0,m=0;for(let i=0;i<u.length;i++){s+=u[i];if(i>=D)s-=u[i-D];if(s>m)m=s}return m}
+function perUseSaving(p,pu){const cv=p.cover||'free',v=+p.coverValue||0;if(cv==='percent')return pu*(1-v/100);if(cv==='fixed')return Math.max(0,pu-v);return pu}
+const unitsOf=(c,n)=>n===1?c.unit:c.units;
+const dat=s=>/e$/.test(s)?s+'n':s; // ab 6 Skitage -> ab 6 Skitagen
+const fNum2=new Intl.NumberFormat('de-AT',{maximumFractionDigits:2});
+function validityText(p){
+  if(!isRolling(p))return `gültig ${fmtISO(p.from)||'…'}–${fmtISO(p.to)||'…'}`;
+  const D=Math.round(+p.days||1);return D===1?'1 Tag':D===365?'1 Jahr':`${D} Tage`;
+}
+function windowText(p){if(!isRolling(p))return `in der Gültigkeit bis ${fmtISO(p.to)}`;const D=Math.round(+p.days||1);return D===1?'an einem Tag':D===365?'im Jahr':`in ${D} Tagen`}
+// Wie viele zusätzliche Tage Nutzung braucht es, bis sich ein Kombi-Ticket rechnet?
+function extraNeeded(M,ci,id){
+  const c=M.cats[ci];const {cand,span}=candidates(c,M.h0,M.H);
+  const T=Math.min(cand.length,Math.round(Math.max(0,targetT(c,span,c.amount))));
+  const maxX=cand.length-T;if(maxX<=0)return {reach:false,full:true};
+  const f=x=>{const M2=buildModel(S,{extra:{[c.id]:x}});const comp=compOfCat(M2,M2.idx.get(c.id));
+    return optimizeComp(M2,comp,{force:{[id]:true}}).cost-optimizeComp(M2,comp,{force:{[id]:false}}).cost};
+  if(f(maxX)>0.005)return {reach:false};
+  let lo=0,hi=maxX;while(hi-lo>1){const mid=(lo+hi)>>1;if(f(mid)<=0.005)hi=mid;else lo=mid}
+  return {reach:true,days:hi};
+}
+
+/* ================= Rechner-Ansicht ================= */
+const PER={week:'Tage pro Woche',month:'Tage pro Monat',total:'Tage insgesamt'};
+const DIST={even:'gleichmäßig verteilt',weekdays:'nur Mo–Fr',weekend:'nur Wochenende',blocks:'am Stück (z. B. Urlaub)'};
+function groupCats(list){const m=new Map();for(const c of list){const g=c.group||'Eigene';if(!m.has(g))m.set(g,[]);m.get(g).push(c)}return m}
+function renderUsage(){
+  const {h0,H}=horizon(S);
+  let h=`<div class="card"><div class="hz-row"><span class="lbl">Planungszeitraum</span>
+    <label>ab <input type="date" data-h="start" value="${esc(S.horizon.start)}"></label>
+    <label>für <select data-h="months" data-rr="usage">${[1,2,3,4,5,6,9,12,18,24].map(m=>`<option value="${m}"${+S.horizon.months===m?' selected':''}>${m} ${m===1?'Monat':'Monate'}</option>`).join('')}</select></label>
+    <span class="muted small">bis ${fmtDate(h0+(H-1)*DAY)}</span></div>
+    <p class="muted small" style="margin:8px 0 0">Gib an, wie oft du was nutzt. Im Ergebnis siehst du die billigste Kombination, ob sich jedes Ticket lohnt und ab wann.</p></div>`;
+  for(const [g,list] of groupCats(S.cats)){
+    h+=`<h3 class="grp">${esc(g)}</h3>`;
+    for(const c of list){
+      const hasLog=S.log.some(e=>e.c===c.id);
+      h+=`<div class="card cat${c.enabled?'':' off'}">
+        <label class="cat-h"><input type="checkbox" data-cat="${c.id}" data-f="enabled" data-rr="usage"${c.enabled?' checked':''}> <b>${esc(c.name)}</b></label>`;
+      if(c.enabled){
+        h+=`<div class="row"><label><input type="number" min="0" step="0.5" data-cat="${c.id}" data-f="amount" value="${esc(c.amount)}"></label>
+          <select data-cat="${c.id}" data-f="per">${Object.entries(PER).map(([k,v])=>`<option value="${k}"${c.per===k?' selected':''}>${v}</option>`).join('')}</select>
+          ${c.multi?`<label>× <input type="number" min="0" step="0.5" data-cat="${c.id}" data-f="perDay" value="${esc(c.perDay)}" style="width:62px"> ${esc(c.units)} pro Tag</label>`:''}</div>
+        <div class="row"><select data-cat="${c.id}" data-f="dist" data-rr="usage">${Object.entries(DIST).map(([k,v])=>`<option value="${k}"${c.dist===k?' selected':''}>${v}</option>`).join('')}</select>
+          ${c.dist==='blocks'?`<label>Blöcke à <input type="number" min="1" step="1" data-cat="${c.id}" data-f="block" value="${esc(c.block)}" style="width:58px"> Tage</label>`:''}</div>
+        <div class="row small"><label>von <input type="date" data-cat="${c.id}" data-f="from" value="${esc(c.from)}"></label><label>bis <input type="date" data-cat="${c.id}" data-f="to" value="${esc(c.to)}"></label>
+          ${hasLog?`<button class="btn sm" data-act="fromTracker" data-id="${c.id}">Aus Tracker übernehmen</button>`:''}</div>
+        <div class="cat-sum" id="sum-${c.id}"></div>`;
+      }
+      h+=`</div>`;
+    }
+  }
+  $('#usage').innerHTML=h;
+}
+function updateCatSums(M){
+  M.cats.forEach((c,ci)=>{const el=document.getElementById('sum-'+c.id);if(!el)return;
+    let days=0,uses=0;for(const x of M.usage[ci])if(x){days++;uses+=x}
+    el.textContent=uses?`≈ ${num(days)} Tage · ${num(uses)} ${unitsOf(c,uses)} im Zeitraum`:'Keine Nutzung im Zeitraum'});
+}
+let calcTimer;function scheduleCalc(){clearTimeout(calcTimer);calcTimer=setTimeout(renderResults,160)}
+
+function renderResults(){
+  const el=$('#results');const M=buildModel(S);updateCatSums(M);
+  if(!M.cats.length){el.innerHTML=`<div class="card">Aktiviere links mindestens einen Bereich.</div>`;setSticky(null);return}
+  const best=optimize(M);
+  const broken=M.cats.filter((c,ci)=>!isFinite(best.res[ci].cost));
+  // Kosten der Kombi-Tickets anteilig auf Bereiche verteilen
+  const alloc=M.cats.map(()=>0);
+  for(const g of best.gb){if(!g.count)continue;const ks=Object.keys(g.val);const tot=ks.reduce((a,k)=>a+g.val[k],0);ks.forEach(k=>alloc[k]+=tot>0?g.price*g.val[k]/tot:g.price/ks.length)}
+  const total=best.gb.reduce((a,g)=>a+(g.count?g.price:0),0)+M.cats.reduce((a,c,ci)=>a+(isFinite(best.res[ci].cost)?best.res[ci].cost:0),0);
+  let base=0,baseOk=true;M.cats.forEach((c,ci)=>{let n=0;for(const x of M.usage[ci])n+=x;if(n>0){if(isFinite(M.perUse[ci]))base+=n*M.perUse[ci];else baseOk=false}});
+  const {h0,H}=M;let h='';
+  // Hero
+  h+=`<div class="card"><h2>Billigste Kombination <small>· ${fmtDate(h0)}–${fmtDate(h0+(H-1)*DAY)}</small></h2><div class="hero"><div class="big">${eur0(total)}</div><div class="cmp">`;
+  if(baseOk&&base>0){const sv=base-total;h+=`Nur mit Einzeltickets: ${eur0(base)}<br>${sv>0.5?`<b class="good">Du sparst ${eur0(sv)} (${Math.round(sv/base*100)} %)</b>`:'Einzeltickets sind hier schon am günstigsten'}`}
+  h+=`</div></div>`;
+  if(broken.length)h+=`<p class="bad small">⚠ Für ${broken.map(c=>esc(c.name)).join(', ')} gibt es kein Ticket, das alle Nutzungen abdeckt. Lege unter „Tickets & Preise“ ein Einzelticket an.</p>`;
+  h+=`</div>`;
+  // Kaufliste
+  const lines=planLines(M,best);
+  h+=`<div class="card"><h2>Das solltest du kaufen</h2>${lines.length?`<ul class="lines">${lines.map(l=>`<li><span class="cnt">${num(l.count)}×</span><div class="nm"><b>${esc(l.name)}</b>${l.est?'<span class="tag">≈</span>':''}<div class="sub">${l.sub}</div></div><div style="text-align:right"><div class="amt">${eur(l.total)}</div>${l.own?`<button class="btn sm ghost" style="color:var(--accent-ink)" data-act="own" data-prod="${l.own.prod}" data-s="${l.own.s}" data-e="${l.own.e}" title="Als gekauftes Ticket im Tracker anlegen">+ Tracker</button>`:''}</div></li>`).join('')}</ul>`:'<p class="muted">Nichts zu kaufen, es ist keine Nutzung geplant.</p>'}</div>`;
+  // Pro Bereich
+  h+=`<div class="card"><h2>Pro Bereich</h2><table class="t"><thead><tr><th>Bereich</th><th class="r">Nutzung</th><th class="r">Kosten</th><th class="r">pro Nutzung</th></tr></thead><tbody>`;
+  M.cats.forEach((c,ci)=>{let n=0;for(const x of M.usage[ci])n+=x;const k=(isFinite(best.res[ci].cost)?best.res[ci].cost:0)+alloc[ci];
+    h+=`<tr><td>${esc(c.name)}</td><td class="r">${n?num(n)+' '+esc(unitsOf(c,n)):'–'}</td><td class="r">${n?eur0(k):'–'}</td><td class="r">${n?eur(k/n):'–'}</td></tr>`});
+  h+=`</tbody></table><p class="muted small" style="margin:6px 0 0">Kombi-Tickets sind anteilig nach Gegenwert auf die Bereiche verteilt.</p></div>`;
+  // Kombi-Check
+  const checks=comboChecks(M,best);
+  if(checks.length)h+=`<div class="card"><h2>Kombi-Check <small>· Tickets für mehrere Bereiche, Kontingente</small></h2>${checks.join('')}</div>`;
+  // Lohnt sich jedes Ticket?
+  h+=`<div class="card"><h2>Lohnt sich das? <small>· jedes Ticket einzeln</small></h2>${productInsights(M,best)}</div>`;
+  // Diagramm
+  h+=`<div class="card" id="chartcard"></div>`;
+  h+=`<div class="card"><details><summary>So wird gerechnet</summary><ul class="steps small">
+    <li>Aus deinen Angaben entsteht ein Kalender: an welchen Tagen du wie oft fährst oder Ski fährst.</li>
+    <li>Pro Bereich findet ein Optimierer (dynamische Programmierung) die billigste Folge aus Einzeltickets und Zeitkarten. 7- und 31-Tage-Karten dürfen an jedem Tag starten.</li>
+    <li>Kombi-Tickets für mehrere Bereiche (KlimaTicket, SuperSkiCard …) und Kontingente (10 flexible Skitage, Minutenpakete) werden in allen sinnvollen Kombinationen durchprobiert.</li>
+    <li>Kombi-Zeitkarten mit festem Zeitraum gelten nur darin. Rollierende Kombis werden ab Planungsbeginn gekauft.</li>
+    <li>Vereinfachungen: konstante Preise (keine Saisonstaffel, keine Preiserhöhung mitten im Zeitraum). Kontingente werden für die teuersten Tage eingesetzt.</li></ul></details></div>`;
+  el.innerHTML=h;
+  renderChart(M);
+  setSticky(total);
+}
+function setSticky(total){const s=$('#sticky');if(total==null||S.ui.tab!=='rechner'){s.className='';return}s.className='show';s.innerHTML=`<span>Billigste Kombi: <b>${eur0(total)}</b></span><a href="#results">Details ↓</a>`}
+
+function planLines(M,best){
+  const L=[];
+  for(const g of best.gb){if(!g.count)continue;const p=g.p;
+    const cats=g.p.cats.map(id=>catById(id)).filter(c=>c&&c.enabled);
+    const u=cats.every(c=>c.units===cats[0].units)&&cats[0]?cats[0].units:'Nutzungen';
+    if(p.type==='pass'){
+      const s=M.h0+g.a*DAY,e=isRolling(p)?M.h0+(g.a+g.count*Math.round(+p.days||1)-1)*DAY:M.h0+g.b*DAY;
+      L.push({name:p.name,count:g.count,total:g.price,est:p.est,sub:`${esc(cats.map(c=>c.name).join(' + '))} · ${isRolling(p)?'ab '+fmtDate(s):validityText(p)} · deckt ${num(g.uses)} ${esc(u)} ab`,own:{prod:p.id,s:t2iso(s),e:t2iso(isRolling(p)?M.h0+(g.a+Math.round(+p.days||1)-1)*DAY:e)}});
+    }else L.push({name:p.name,count:g.count,total:g.price,est:p.est,sub:`${num(g.used)} von ${num(g.cap)} ${p.bundleUnit==='use'?'Nutzungen':'Tagen'} verplant · deckt ${num(g.uses)} ${esc(u)} ab`});
+  }
+  M.cats.forEach((c,ci)=>{const r=best.res[ci];if(!r)return;
+    const by=new Map();for(const b of r.buys){if(!by.has(b.p.id))by.set(b.p.id,{p:b.p,list:[]});by.get(b.p.id).list.push(b)}
+    for(const {p,list} of by.values()){
+      const price=list.reduce((a,b)=>a+b.price,0),resid=list.reduce((a,b)=>a+b.resid,0),uses=list.reduce((a,b)=>a+b.uses,0);
+      const dates=list.slice(0,4).map(b=>fmtDate(M.h0+b.s*DAY)).join(', ')+(list.length>4?` +${list.length-4} weitere`:'');
+      let sub=`${esc(c.name)} · ${isRolling(p)?(list.length===1?'ab ':'Start: ')+dates:validityText(p)} · ${num(uses)} ${esc(unitsOf(c,uses))}`;
+      if(resid>0.005)sub+=` · inkl. ${eur(resid)} Restkosten (${eur(price)} Ticket)`;
+      L.push({name:p.name,count:list.length,total:price+resid,est:p.est,sub,own:{prod:p.id,s:t2iso(M.h0+list[0].s*DAY),e:t2iso(M.h0+list[0].e*DAY)}});
+    }
+    if(r.paygUses>0){const sp=M.single[ci];L.push({name:sp?sp.name:'Einzel',count:r.paygUses,total:r.paygCost,est:sp&&sp.est,sub:`${esc(c.name)} · Ø ${eur(r.paygCost/r.paygUses)} pro ${esc(c.unit)}`})}
+  });
+  return L;
+}
+function shortPlan(M,r,comp){
+  const parts=[];for(const g of r.gb)if(g.count)parts.push((g.count>1?g.count+'× ':'')+g.p.name);
+  for(const ci of comp.cats){const x=r.res[ci];if(!x)continue;const by=new Map();for(const b of x.buys)by.set(b.p.name,(by.get(b.p.name)||0)+1);
+    for(const [n,k] of by)parts.push((k>1?k+'× ':'')+n);if(x.paygUses>0)parts.push(`${num(x.paygUses)}× ${M.single[ci]?M.single[ci].name:'Einzel'}`)}
+  return parts.length?parts.join(', '):'nichts';
+}
+function comboChecks(M,best){
+  const out=[];
+  M.globals.forEach((g,gi)=>{
+    let tot=0;for(const ci of g.pc)for(let d=g.w[0];d<=g.w[1];d++)tot+=M.usage[ci][d];
+    if(!tot)return;
+    const p=g.p,comp=compOfGlobal(M,gi);
+    const on=optimizeComp(M,comp,{force:{[p.id]:true}}),off=optimizeComp(M,comp,{force:{[p.id]:false}});
+    const diff=on.cost-off.cost;const ok=diff<=0.005;
+    const priceTxt=p.type==='bundle'?`${eur(p.price)} für ${p.n} ${p.bundleUnit==='use'?'Nutzungen':'Tage'}`:eur(p.price);
+    let body=`<p><b>${esc(p.name)}</b>${p.est?'<span class="tag">≈</span>':''} <span class="muted">· ${priceTxt} · ${esc(g.pc.map(ci=>M.cats[ci].name).join(' + '))}</span></p>`;
+    if(ok){
+      const k=on.gb.find(x=>x.p.id===p.id);
+      body+=`<p><b class="good">Lohnt sich</b>${k&&k.count>1?` (${k.count}×)`:''}: spart <b>${eur0(-diff)}</b> gegenüber der besten Alternative ohne.</p><p class="muted small">Ohne wäre am billigsten: ${esc(shortPlan(M,off,comp))} (${eur0(off.cost)})</p>`;
+    }else{
+      body+=`<p><b class="bad">Lohnt sich nicht</b>: ${eur0(diff)} teurer als deine beste Alternative (${esc(shortPlan(M,off,comp))}).</p>`;
+      const needs=g.pc.map(ci=>{const c=M.cats[ci],r=extraNeeded(M,ci,p.id);
+        if(!r.reach)return `<li>${esc(c.name)}: ${r.full?'du nutzt hier schon jeden möglichen Tag':`auch mit mehr ${esc(dat(c.units))} nicht, die Alternative bleibt billiger`}</li>`;
+        const per=c.multi?(+c.perDay||1):1,uses=r.days*per,months=(+S.horizon.months||12);
+        return `<li>${esc(c.name)}: <b>+${num(uses)} ${esc(unitsOf(c,uses))}</b>${c.multi&&per!==1?` (an ${num(r.days)} Tagen)`:''}${months>1?` ≈ ${num(uses/months)} pro Monat mehr`:''}</li>`});
+      body+=`<p class="small">Damit es sich rechnet, bräuchtest du zusätzlich (jeweils allein):</p><ul class="needs">${needs.join('')}</ul>`;
+    }
+    out.push(`<div class="verdict"><span class="ico ${ok?'y':'n'}">${ok?'✓':'✗'}</span><div class="body">${body}</div></div>`);
+  });
+  return out;
+}
+function productInsights(M,best){
+  let h='';
+  M.cats.forEach((c,ci)=>{
+    let n=0;for(const x of M.usage[ci])n+=x;if(!n)return;
+    const pu=M.perUse[ci],sp=M.single[ci];
+    h+=`<h3 class="grp" style="margin-top:10px">${esc(c.name)}</h3>`;
+    if(sp)h+=`<div class="verdict"><span class="ico i">€</span><div class="body"><p><b>${esc(sp.name)}</b>${sp.est?'<span class="tag">≈</span>':''} <span class="muted">· ${eur(pu)} pro ${esc(c.unit)}</span></p><p class="muted small">Basis für alle Vergleiche${best.res[ci].paygUses?` · im Plan: ${num(best.res[ci].paygUses)}×`:''}</p></div></div>`;
+    if(!M.catPasses[ci].length){h+=`<p class="muted small">Keine Zeitkarten für diesen Bereich angelegt.</p>`;return}
+    const comp=compOfCat(M,ci);
+    for(const x of M.catPasses[ci]){
+      const p=x.p,buys=best.res[ci].buys.filter(b=>b.p.id===p.id);
+      const D=isRolling(p)?Math.round(+p.days||1):x.w[1]-x.w[0]+1;
+      let mx;if(isRolling(p))mx=maxWindow(M.usage[ci],D);else{mx=0;for(let d=x.w[0];d<=x.w[1];d++)mx+=M.usage[ci][d]}
+      const sv=isFinite(pu)?perUseSaving(p,pu):0;
+      let be=sv>0?Math.ceil((+p.price)/sv):null;
+      if(p.cover==='quota'&&be!=null&&be>(+p.coverValue||0))be=Infinity;
+      const beTxt=be==null?'kein Vergleich möglich (kein Einzelpreis)':be===Infinity?'nie (Kontingent zu klein)':`ab ${num(be)} ${esc(dat(unitsOf(c,be)))} ${windowText(p)}`;
+      const head=`<p><b>${esc(p.name)}</b>${p.est?'<span class="tag">≈</span>':''} <span class="muted">· ${eur(p.price)} · ${validityText(p)}${p.cover==='percent'?` · ${100-(+p.coverValue||0)} % Rabatt`:p.cover==='fixed'?` · dann ${eur(+p.coverValue||0)} pro ${esc(c.unit)}`:p.cover==='quota'?` · inkl. ${num(+p.coverValue||0)} ${esc(c.units)}`:''}</span></p>`;
+      let body,ok;
+      if(buys.length){
+        ok=true;const ex=optimizeComp(M,comp,{exclude:new Set([p.id])});const opt=optimizeComp(M,comp,{});const save=ex.cost-opt.cost;
+        body=`<p><b class="good">Lohnt sich</b>, im besten Plan${buys.length>1?' ('+buys.length+'×)':''}: spart <b>${eur0(save)}</b> gegenüber ohne.</p><p class="muted small">Break-even: ${beTxt}. Du kommst auf bis zu ${num(mx)}.</p>`;
+      }else{
+        ok=false;const reach=be!=null&&be!==Infinity&&mx>=be;
+        body=`<p><b class="bad">Nicht im besten Plan.</b> Lohnt ${beTxt}, du kommst auf höchstens ${num(mx)}.${reach?' Rechnet sich zwar, eine andere Kombination ist aber noch billiger.':''}</p>`;
+      }
+      h+=`<div class="verdict"><span class="ico ${ok?'y':'n'}">${ok?'✓':'✗'}</span><div class="body">${head}${body}</div></div>`;
+    }
+  });
+  return h||'<p class="muted">Keine Nutzung geplant.</p>';
+}
+
+/* ================= Diagramm: ab wann lohnt sich was? ================= */
+function curve(M,ci){
+  const c=M.cats[ci],pu0=M.perUse[ci],H=M.H;
+  const {cand,span}=candidates(c,M.h0,H);const C=cand.length;const per=c.multi?Math.max(0,+c.perDay||0):1;
+  if(!C||!per||!span)return null;
+  const toAmt=days=>c.per==='week'?days*7/span:c.per==='month'?days*30.4375/span:days;
+  const phys=toAmt(C);let xmax,step;
+  if(c.per==='total'){let be=0;if(isFinite(pu0)&&pu0>0)for(const x of M.catPasses[ci])be=Math.max(be,(+x.p.price)/(pu0*per));
+    xmax=Math.min(phys,Math.max(10,Math.ceil((+c.amount||0)*2),Math.ceil(be*1.3)));step=Math.max(1,Math.ceil(xmax/50))}
+  else{xmax=phys;step=c.per==='week'?.25:.5;if(xmax/step>80)step=xmax/80}
+  const xs=[];for(let x=0;x<=xmax+1e-9;x+=step)xs.push(Math.round(x*100)/100);
+  const strat=[{name:'Beste Mischung',passes:M.catPasses[ci],o:{},main:true}];
+  if(isFinite(pu0))strat.push({name:(M.single[ci]?M.single[ci].name:'Einzel')+' (nur Einzel)',passes:[],o:{}});
+  for(const x of M.catPasses[ci])strat.push({name:'nur '+x.p.name,passes:[x],o:{noPayg:true}});
+  const series=strat.slice(0,8).map((s,k)=>({...s,color:`var(--s${k+1})`,vals:[]}));
+  const pu=new Float64Array(H).fill(pu0);
+  for(const x of xs){const u=genUsage(c,M.h0,H,x,0);for(const s of series){const r=catDP(H,s.passes,u,pu,s.o);s.vals.push(isFinite(r.cost)?r.cost:null)}}
+  // Wechsel der günstigsten Einzel-Strategie
+  const pure=series.slice(1),steps=[];
+  xs.forEach((x,i)=>{if(x<=0)return;let bi=-1,bv=Infinity;pure.forEach((s,k)=>{const v=s.vals[i];if(v!=null&&v<bv-1e-9){bv=v;bi=k}});
+    if(bi<0)return;if(!steps.length||steps[steps.length-1].k!==bi)steps.push({k:bi,x})});
+  // Nur zeigen, was irgendwo am günstigsten ist (+ Einzel als Referenz), damit das Diagramm lesbar bleibt
+  const keep=new Set(steps.map(s=>pure[s.k]));
+  const shown=series.filter(s=>s.main||!s.passes.length||keep.has(s));
+  return {xs,series:shown,steps,pure,cur:Math.min(+c.amount||0,xmax),xlabel:`${PER[c.per]}${c.multi?` (à ${num(per)} ${c.units})`:''}`,c};
+}
+function niceTicks(max,n=5){if(!(max>0))return [0,1];const raw=max/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;const st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;const t=[];for(let v=0;v<max+st*.999;v+=st)t.push(Math.round(v*1000)/1000);return t}
+function renderChart(M){
+  const box=$('#chartcard');if(!box)return;
+  const opts=M.cats.map((c,ci)=>({c,ci})).filter(({ci})=>M.usage[ci].some(x=>x>0)||M.catPasses[ci].length);
+  if(!opts.length){box.remove();return}
+  let sel=opts.find(o=>o.c.id===S.ui.chartCat)||opts[0];
+  const cd=curve(M,sel.ci);
+  let h=`<h2>Ab wann lohnt sich was?</h2><div class="row" style="margin:0 0 6px"><select data-sui="chartCat">${opts.map(o=>`<option value="${o.c.id}"${o.c.id===sel.c.id?' selected':''}>${esc(o.c.name)}</option>`).join('')}</select><span class="muted small">Kosten im Planungszeitraum je nach Nutzung (ohne Kombi-Tickets)</span></div>`;
+  if(!cd){box.innerHTML=h+'<p class="muted">Kein Zeitraum für diesen Bereich.</p>';return}
+  const u=cd.c.per==='week'?'Tage/Woche':cd.c.per==='month'?'Tage/Monat':cd.c.units,ud=cd.c.per==='total'?dat(u):u;
+  if(cd.steps.length){h+=`<p class="small" style="margin:4px 0 8px">Günstigste Einzelstrategie: ${cd.steps.map((s,i)=>{const nx=cd.steps[i+1];const nm=esc(cd.pure[s.k].name.replace(/^nur /,'').replace(/ \(nur Einzel\)$/,''));return i===0?(nx?`unter ${fNum2.format(nx.x)} ${ud}: <b>${nm}</b>`:`<b>${nm}</b>`):`ab ${fNum2.format(s.x)} ${ud}: <b>${nm}</b>`}).join(' → ')}</p>`}
+  h+=`<div class="legend">${cd.series.map(s=>`<span><i style="background:${s.color};${s.main?'height:4px':''}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+  const W=640,Hh=280,ml=60,mr=16,mt=18,mb=44,iw=W-ml-mr,ih=Hh-mt-mb;
+  const xmax=cd.xs[cd.xs.length-1]||1;let ym=0;cd.series.forEach(s=>s.vals.forEach(v=>{if(v!=null&&v>ym)ym=v}));
+  const yt=niceTicks(ym),ymax=yt[yt.length-1]||1;
+  const X=x=>ml+x/xmax*iw,Y=y=>mt+ih-y/ymax*ih;
+  let g='';
+  yt.forEach(t=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" class="grid"/><text x="${ml-8}" y="${Y(t)+4}" class="tick" text-anchor="end">${eur0(t)}</text>`});
+  niceTicks(xmax,7).forEach(t=>{if(t<=xmax+1e-9&&(cd.c.per!=='total'||Number.isInteger(t)))g+=`<text x="${X(t)}" y="${mt+ih+17}" class="tick" text-anchor="middle">${num(t)}</text>`});
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${mt+ih}" y2="${mt+ih}" class="axis"/>`;
+  g+=`<text x="${ml+iw/2}" y="${Hh-6}" class="tick" text-anchor="middle">${esc(cd.xlabel)}</text>`;
+  g+=`<line x1="${X(cd.cur)}" x2="${X(cd.cur)}" y1="${mt}" y2="${mt+ih}" class="cur"/><text x="${X(cd.cur)+(cd.cur>xmax*.8?-4:4)}" y="${mt-5}" class="curl" text-anchor="${cd.cur>xmax*.8?'end':'start'}">dein Plan: ${num(cd.cur)}</text>`;
+  for(let k=cd.series.length-1;k>=0;k--){const s=cd.series[k];let d='',pen=false;s.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(cd.xs[i]).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+    g+=`<path class="ln${s.main?' main':''}" d="${d}" stroke="${s.color}"/>`}
+  g+=`<g class="hv" visibility="hidden"><line class="xh" y1="${mt}" y2="${mt+ih}"/>${cd.series.map(s=>`<circle class="dot" r="4.5" fill="${s.color}"/>`).join('')}</g>`;
+  g+=`<rect class="hit" x="${ml}" y="${mt}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  h+=`<div class="chartbox"><svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Kosten nach Nutzungshäufigkeit für ${esc(cd.c.name)}">${g}</svg></div>`;
+  h+=`<details><summary>Werte als Tabelle</summary><div style="overflow:auto"><table class="t"><thead><tr><th>${esc(u)}</th>${cd.series.map(s=>`<th class="r">${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${cd.xs.map((x,i)=>`<tr><td>${num(x)}</td>${cd.series.map(s=>`<td class="r">${s.vals[i]==null?'–':eur0(s.vals[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  box.innerHTML=h;
+  // Hover
+  const svg=box.querySelector('svg'),hv=svg.querySelector('.hv'),xh=hv.querySelector('.xh'),dots=hv.querySelectorAll('.dot'),tip=$('#tip');
+  const move=ev=>{const r=svg.getBoundingClientRect();const vx=(ev.clientX-r.left)/r.width*W;const xv=(vx-ml)/iw*xmax;
+    let i=0,bd=Infinity;cd.xs.forEach((x,k)=>{const dd=Math.abs(x-xv);if(dd<bd){bd=dd;i=k}});
+    const px=X(cd.xs[i]);xh.setAttribute('x1',px);xh.setAttribute('x2',px);
+    let bv=Infinity;cd.series.forEach((s,k)=>{const v=s.vals[i];if(v!=null&&v<bv)bv=v;const dt=dots[k];if(v==null)dt.setAttribute('visibility','hidden');else{dt.setAttribute('visibility','visible');dt.setAttribute('cx',px);dt.setAttribute('cy',Y(v))}});
+    hv.setAttribute('visibility','visible');
+    tip.innerHTML=`<div style="margin-bottom:4px"><b>${num(cd.xs[i])} ${esc(u)}</b></div>`+cd.series.map(s=>{const v=s.vals[i];return `<div class="tr${v!=null&&Math.abs(v-bv)<.005&&!s.main?' best':''}"><span><i style="background:${s.color}"></i>${esc(s.name)}</span><span>${v==null?'–':eur(v)}</span></div>`}).join('');
+    tip.hidden=false;const tw=tip.offsetWidth,th=tip.offsetHeight;let tx=ev.clientX+14,ty=ev.clientY+14;if(tx+tw>innerWidth-8)tx=ev.clientX-tw-14;if(ty+th>innerHeight-8)ty=ev.clientY-th-14;tip.style.left=tx+'px';tip.style.top=ty+'px'};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerleave',()=>{hv.setAttribute('visibility','hidden');tip.hidden=true});
+}
+
+/* ================= Tracker ================= */
+function logCount(d,c){const e=S.log.find(x=>x.d===d&&x.c===c);return e?e.n:0}
+function addLog(d,c,n){let e=S.log.find(x=>x.d===d&&x.c===c);if(!e){e={d,c,n:0};S.log.push(e)}e.n=Math.max(0,e.n+n);if(!e.n)S.log=S.log.filter(x=>x!==e)}
+function perUseOf(cid){let pu=Infinity;for(const p of S.products)if(p.enabled!==false&&p.type==='single'&&p.cats.includes(cid))pu=Math.min(pu,+p.price);return pu}
+function ticketValue(t,uptoT){
+  const a=iso2t(t.start),b=Math.min(iso2t(t.end),uptoT);const out={uses:0,days:0,value:0,pu:Infinity,started:b>=a};
+  if(b<a)return out;const H=Math.round((b-a)/DAY)+1;let mainUses=-1;
+  for(const cid of t.cats){
+    const u=new Float64Array(H);for(const e of S.log)if(e.c===cid){const d=Math.round((iso2t(e.d)-a)/DAY);if(d>=0&&d<H)u[d]+=e.n}
+    const pu=perUseOf(cid);
+    const passes=S.products.filter(p=>p.enabled!==false&&p.type==='pass'&&p.cats.length===1&&p.cats[0]===cid&&p.id!==t.prodId).map(p=>({p,w:prodWindow(p,a,H)})).filter(x=>x.w[1]>=x.w[0]);
+    const r=catDP(H,passes,u,new Float64Array(H).fill(pu),{});
+    let n=0;for(let d=0;d<H;d++)if(u[d]){n+=u[d];out.days++}
+    out.uses+=n;if(isFinite(r.cost))out.value+=r.cost;
+    if(isFinite(pu)&&n>mainUses){mainUses=n;out.pu=pu}
+  }
+  return out;
+}
+function trackerRate(cid){
+  const es=S.log.filter(e=>e.c===cid&&e.n>0);if(!es.length)return null;
+  const today=iso2t(todayISO());const first=Math.min(...es.map(e=>iso2t(e.d))),last=Math.max(today,...es.map(e=>iso2t(e.d)));
+  const span=Math.max(7,Math.round((last-first)/DAY)+1);const days=new Set(es.map(e=>e.d)).size;const uses=es.reduce((a,e)=>a+e.n,0);
+  return {span,days,uses,perWeek:days/span*7,perDay:uses/days,perYear:uses/span*365};
+}
+function renderTracker(){
+  const today=todayISO(),tT=iso2t(today),d=isISO(UI.trDate)?UI.trDate:today;
+  const dt=new Date(iso2t(d));const mon=iso2t(d)-((dt.getUTCDay()+6)%7)*DAY;
+  let h=`<div class="trgrid">`;
+  // Schnell eintragen
+  h+=`<div class="card"><h2>Eintragen</h2><div class="row" style="margin:0 0 6px"><label>Tag <input type="date" data-ui="trDate" value="${d}"></label><span class="muted small">${WD[dt.getUTCDay()]}${d===today?' · heute':''}</span></div>`;
+  for(const c of S.cats){
+    let wk=0;for(const e of S.log)if(e.c===c.id){const t=iso2t(e.d);if(t>=mon&&t<mon+7*DAY)wk+=e.n}
+    h+=`<div class="qa"><div class="nm"><b>${esc(c.name)}</b><div class="muted small">diese Woche ${num(wk)} ${esc(unitsOf(c,wk))}</div></div>
+      <button class="btn" data-act="inc" data-id="${c.id}" data-n="-1" aria-label="weniger">−</button><span class="n">${num(logCount(d,c.id))}</span><button class="btn pri" data-act="inc" data-id="${c.id}" data-n="1" aria-label="mehr">+</button></div>`;
+  }
+  h+=`</div>`;
+  // Meine Tickets
+  h+=`<div class="card"><h2>Meine Tickets <small>· lohnt es sich schon?</small></h2>`;
+  if(!S.owned.length)h+=`<p class="muted small">Noch keine Tickets eingetragen. Lege unten eines an oder klicke im Rechner bei einem Ticket auf „+ Tracker“.</p>`;
+  for(const t of S.owned){
+    const v=ticketValue(t,tT);const price=+t.price||0;const pct=price>0?Math.min(100,v.value/price*100):100;
+    const s=iso2t(t.start),e=iso2t(t.end);const total=Math.round((e-s)/DAY)+1,elapsed=Math.max(0,Math.min(total,Math.round((tT-s)/DAY)+1)),left=Math.max(0,Math.round((e-tT)/DAY));
+    const cats=t.cats.map(catById).filter(Boolean);const unit=cats[0]?cats[0].units:'Nutzungen';const u1=cats[0]?cats[0].unit:'Nutzung';
+    h+=`<div class="tk"><div style="display:flex;gap:8px;align-items:baseline"><b style="flex:1">${esc(t.name)}</b><span class="amt">${eur(price)}</span><button class="btn sm ghost" data-act="ownDel" data-id="${t.id}" title="Entfernen">✕</button></div>
+      <p class="muted small">${fmtISO(t.start)}–${fmtISO(t.end)} · ${esc(cats.map(c=>c.name).join(' + '))}</p>`;
+    if(!v.started)h+=`<p class="small">Startet am ${fmtISO(t.start)}.</p>`;
+    else{
+      h+=`<div class="bar${v.value>=price?' done':''}"><span style="width:${pct.toFixed(1)}%"></span></div>
+        <p>${num(v.uses)} ${esc(unit)} an ${num(v.days)} Tagen · Gegenwert <b>${eur(v.value)}</b> (${Math.round(pct)} %)${v.uses?` · Ø ${eur(price/v.uses)} pro ${esc(u1)}`:''}</p>`;
+      if(v.value>=price)h+=`<p><span class="ico y" style="width:18px;height:18px;font-size:11px">✓</span> <b class="good">Hat sich schon gelohnt:</b> ${eur(v.value-price)} mehr Gegenwert als bezahlt.</p>`;
+      else{
+        const miss=price-v.value;const need=isFinite(v.pu)&&v.pu>0?Math.ceil(miss/v.pu):null;
+        h+=`<p>Bis zum Break-even fehlen <b>${eur(miss)}</b>${need!=null?` ≈ <b>${num(need)} ${esc(unitsOf(cats[0]||{unit:'Nutzung',units:'Nutzungen'},need))}</b> zum Einzelpreis`:''}.</p>`;
+        if(need!=null&&left>0)h+=`<p class="muted small">Noch ${num(left)} Tage gültig → ca. ${num(need/(left/7))} pro Woche nötig.</p>`;
+      }
+      if(elapsed>=7&&elapsed<total){const proj=v.value/elapsed*total;h+=`<p class="muted small">Hochrechnung bei deinem Tempo: ${eur0(proj)} Gegenwert bis ${fmtISO(t.end)} → ${proj>=price?'<b class="good">lohnt sich</b>':'<b class="bad">lohnt sich eher nicht</b>'}</p>`}
+    }
+    h+=`</div>`;
+  }
+  // Formular
+  const o=UI.own;const cand=S.products.filter(p=>p.type!=='single');
+  h+=`<details${S.owned.length?'':' open'}><summary>+ Ticket hinzufügen</summary><div class="row"><select data-ui="own.prodId" style="max-width:100%"><option value="">Eigenes Ticket …</option>${cand.map(p=>`<option value="${p.id}"${o.prodId===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    ${o.prodId?'':`<div class="row"><input type="text" placeholder="Name" data-ui="own.name" value="${esc(o.name)}"></div><div class="chips">${S.cats.map(c=>`<label class="chip"><input type="checkbox" data-ui="own.cat" data-cid="${c.id}"${o.cats.includes(c.id)?' checked':''}>${esc(c.name)}</label>`).join('')}</div>`}
+    <div class="row"><label>Preis <input type="number" min="0" step="0.01" data-ui="own.price" value="${esc(o.price)}" style="width:92px"> €</label></div>
+    <div class="row"><label>von <input type="date" data-ui="own.start" value="${esc(o.start)}"></label><label>bis <input type="date" data-ui="own.end" value="${esc(o.end)}"></label></div>
+    <div class="row"><button class="btn pri" data-act="ownAdd">Ticket speichern</button></div></details></div>`;
+  // Statistik
+  h+=`<div class="card"><h2>Statistik</h2><table class="t"><thead><tr><th>Bereich</th><th class="r">Woche</th><th class="r">Monat</th><th class="r">Jahr</th><th class="r">≈ pro Jahr</th></tr></thead><tbody>`;
+  const now=new Date(tT),m0=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1),y0=Date.UTC(now.getUTCFullYear(),0,1),w0=tT-((now.getUTCDay()+6)%7)*DAY;
+  let any=false;
+  for(const c of S.cats){let w=0,m=0,y=0;for(const e of S.log)if(e.c===c.id){const t=iso2t(e.d);if(t>tT)continue;if(t>=w0)w+=e.n;if(t>=m0)m+=e.n;if(t>=y0)y+=e.n}
+    const r=trackerRate(c.id);if(!r)continue;any=true;
+    h+=`<tr><td>${esc(c.name)}<div><button class="btn sm ghost" style="padding-left:0;color:var(--accent-ink)" data-act="fromTracker" data-id="${c.id}">→ in den Rechner übernehmen</button></div></td><td class="r">${num(w)}</td><td class="r">${num(m)}</td><td class="r">${num(y)}</td><td class="r">${num(r.perYear)}</td></tr>`}
+  h+=`</tbody></table>${any?`<p class="muted small" style="margin:6px 0 0">Hochrechnung aus deinen Einträgen seit dem ersten Eintrag (mind. 7 Tage).</p>`:'<p class="muted small">Noch keine Einträge.</p>'}</div>`;
+  // Verlauf
+  const hist=S.log.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,120);
+  h+=`<div class="card"><h2>Verlauf</h2>${hist.length?`<div class="hist"><table class="t"><tbody>${hist.map(e=>{const c=catById(e.c);const t=iso2t(e.d);return `<tr><td>${WD[new Date(t).getUTCDay()]} ${fmtDate(t)}</td><td>${esc(c?c.name:e.c)}</td><td class="r">${num(e.n)} ${esc(c?unitsOf(c,e.n):'')}</td><td class="r"><button class="btn sm ghost" data-act="delLog" data-d="${e.d}" data-c="${e.c}" title="Löschen">✕</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted small">Noch nichts eingetragen.</p>'}</div>`;
+  h+=`</div>`;
+  $('#tracker').innerHTML=h;
+}
+function ownPrefill(){const o=UI.own,p=S.products.find(x=>x.id===o.prodId);if(!p)return;
+  o.price=p.price;o.cats=p.cats.slice();o.name=p.name;
+  if(isRolling(p)&&isISO(o.start))o.end=t2iso(iso2t(o.start)+(Math.round(+p.days||1)-1)*DAY);else if(!isRolling(p)){if(isISO(p.from)&&(!isISO(o.start)||o.start<p.from))o.start=p.from;o.end=p.to||o.end}}
+
+/* ================= Tickets & Preise ================= */
+const TYPE={single:'Einzelpreis',pass:'Zeitkarte / Abo',bundle:'Kontingent'};
+const COVER={free:'alles inklusive',percent:'Restkosten in %',fixed:'fixer Preis pro Nutzung',quota:'inkl. X Nutzungen'};
+function renderPrices(){
+  let h=`<div class="card"><h2>Tickets &amp; Preise</h2><p class="small">Stand 9.12.2026. Alle Werte lassen sich ändern. <span class="tag">≈</span> = Schätzwert, bitte prüfen. Neue Bereiche (z. B. Fitnessstudio, Therme, Kino) und Tickets kannst du selbst anlegen.</p>
+    <div class="toolbar"><button class="btn" data-act="addCat">+ Bereich</button><button class="btn" data-act="addProd">+ Ticket</button><button class="btn" data-act="export">Exportieren</button><button class="btn" data-act="import">Importieren</button><button class="btn" data-act="reset">Preise auf Standard zurücksetzen</button></div></div>`;
+  // Bereiche
+  h+=`<div class="card"><h2>Bereiche</h2>${S.cats.map(c=>`<div class="pcard"><div class="pgrid" style="grid-template-columns:minmax(160px,2fr) minmax(110px,1fr) 90px 90px auto auto">
+      <input type="text" data-ce="${c.id}" data-f="name" value="${esc(c.name)}" aria-label="Name">
+      <input type="text" data-ce="${c.id}" data-f="group" value="${esc(c.group)}" aria-label="Gruppe" placeholder="Gruppe">
+      <input type="text" data-ce="${c.id}" data-f="unit" value="${esc(c.unit)}" aria-label="Einheit Einzahl" placeholder="Fahrt">
+      <input type="text" data-ce="${c.id}" data-f="units" value="${esc(c.units)}" aria-label="Einheit Mehrzahl" placeholder="Fahrten">
+      <label class="small"><input type="checkbox" data-ce="${c.id}" data-f="multi"${c.multi?' checked':''}> mehrmals/Tag</label>
+      <button class="btn sm ghost" data-act="delCat" data-id="${c.id}" title="Bereich löschen">✕</button></div></div>`).join('')}</div>`;
+  // Tickets nach Bereich
+  const groups=[];S.cats.forEach(c=>groups.push({title:c.name,list:S.products.filter(p=>p.cats.length===1&&p.cats[0]===c.id),cat:c.id}));
+  groups.push({title:'Kombi-Tickets (mehrere Bereiche)',list:S.products.filter(p=>p.cats.length>1)});
+  const orphans=S.products.filter(p=>!p.cats.length||p.cats.length===1&&!catById(p.cats[0]));if(orphans.length)groups.push({title:'Ohne Bereich',list:orphans});
+  for(const g of groups){
+    h+=`<div class="card"><h2>${esc(g.title)}</h2>${g.list.map(prodEditor).join('')||'<p class="muted small">Keine Tickets.</p>'}${g.cat?`<button class="btn sm" data-act="addProd" data-cat="${g.cat}">+ Ticket für diesen Bereich</button>`:''}</div>`;
+  }
+  h+=`<div class="card"><h2>Quellen</h2><ul class="src">
+    <li>Wiener Linien, Tarife ab 1.1.2027: <a href="https://dableib.at/de/guides/wiener-linien-jahreskarte-klimaticket/" target="_blank" rel="noopener">dableib.at</a>, <a href="https://www.meinbezirk.at/wien/c-wirtschaft/wiener-linien-erhoehen-tarife-jahreskarte-wird-teurer_a8974956" target="_blank" rel="noopener">meinbezirk.at</a></li>
+    <li>KlimaTicket Ö: <a href="https://www.klimaticket.at/agb/klimaticket-oe/" target="_blank" rel="noopener">klimaticket.at (AGB)</a></li>
+    <li>Vorteilscard: <a href="https://www.oebb.at/en/tickets-kundenkarten/kundenkarten/vorteilscard" target="_blank" rel="noopener">oebb.at</a></li>
+    <li>KitzSki: <a href="https://www.kitzski.at/en/tickets-vouchers/kitzski-card-and-kitzski-bike-card-2023-24.html" target="_blank" rel="noopener">kitzski.at</a>, <a href="https://skipass-preise.de/skigebiet/kitzbuehel/" target="_blank" rel="noopener">skipass-preise.de</a></li>
+    <li>SuperSkiCard: <a href="https://www.snow-space.com/en/winter/skitickets/season-pass" target="_blank" rel="noopener">snow-space.com</a> · Snow Card Tirol: <a href="https://www.ski1.at/ski1/red/aktiv-am-berg/ski-saisonkarte-2026-27--vorverkauf-endet--so-viel-sparst-du/" target="_blank" rel="noopener">ski1.at</a></li>
+    <li>Lime (nur Richtwerte): <a href="https://www.autorevue.at/ratgeber/e-scooter-wien-vergleich" target="_blank" rel="noopener">autorevue.at</a></li></ul></div>`;
+  $('#prices').innerHTML=h;
+}
+function prodEditor(p){
+  const id=p.id;
+  let h=`<div class="pcard"><div class="pgrid"><input type="checkbox" data-prod="${id}" data-f="enabled"${p.enabled!==false?' checked':''} title="aktiv">
+    <input type="text" data-prod="${id}" data-f="name" value="${esc(p.name)}" aria-label="Name">
+    <label><input type="number" min="0" step="0.01" data-prod="${id}" data-f="price" value="${esc(p.price)}" style="width:86px" aria-label="Preis"> €</label>
+    <select data-prod="${id}" data-f="type" data-rr="prices">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}"${p.type===k?' selected':''}>${v}</option>`).join('')}</select></div><div class="row small">`;
+  if(p.type==='single')h+=`<span class="muted">Preis pro Nutzung (Fahrt, Skitag …)</span>`;
+  if(p.type==='pass'){
+    h+=`<select data-prod="${id}" data-f="validity" data-rr="prices"><option value="rolling"${isRolling(p)?' selected':''}>gilt ab Kauf</option><option value="fixed"${!isRolling(p)?' selected':''}>fester Zeitraum (Saison)</option></select>`;
+    h+=isRolling(p)?`<label><input type="number" min="1" step="1" data-prod="${id}" data-f="days" value="${esc(p.days)}" style="width:66px"> Tage</label>`:`<label>von <input type="date" data-prod="${id}" data-f="from" value="${esc(p.from)}"></label><label>bis <input type="date" data-prod="${id}" data-f="to" value="${esc(p.to)}"></label>`;
+    h+=`<label>Nutzung: <select data-prod="${id}" data-f="cover" data-rr="prices">${Object.entries(COVER).map(([k,v])=>`<option value="${k}"${(p.cover||'free')===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
+    if(p.cover==='percent')h+=`<label><input type="number" min="0" max="100" step="1" data-prod="${id}" data-f="coverValue" value="${esc(p.coverValue)}" style="width:62px"> % vom Einzelpreis</label>`;
+    if(p.cover==='fixed')h+=`<label><input type="number" min="0" step="0.01" data-prod="${id}" data-f="coverValue" value="${esc(p.coverValue)}" style="width:72px"> € pro Nutzung</label>`;
+    if(p.cover==='quota')h+=`<label><input type="number" min="0" step="1" data-prod="${id}" data-f="coverValue" value="${esc(p.coverValue)}" style="width:62px"> Nutzungen inkl., danach Einzelpreis</label>`;
+  }
+  if(p.type==='bundle'){
+    h+=`<label><input type="number" min="1" step="1" data-prod="${id}" data-f="n" value="${esc(p.n)}" style="width:62px"></label><select data-prod="${id}" data-f="bundleUnit"><option value="day"${p.bundleUnit!=='use'?' selected':''}>Tage (frei wählbar)</option><option value="use"${p.bundleUnit==='use'?' selected':''}>Nutzungen</option></select>`;
+    h+=`<select data-prod="${id}" data-f="validity" data-rr="prices"><option value="rolling"${isRolling(p)?' selected':''}>im ganzen Planungszeitraum</option><option value="fixed"${!isRolling(p)?' selected':''}>nur im Zeitraum</option></select>`;
+    if(!isRolling(p))h+=`<label>von <input type="date" data-prod="${id}" data-f="from" value="${esc(p.from)}"></label><label>bis <input type="date" data-prod="${id}" data-f="to" value="${esc(p.to)}"></label>`;
+  }
+  const cn=p.cats.map(catById).filter(Boolean).map(c=>c.name);
+  h+=`</div><details class="small"><summary>Gilt für: <b style="color:var(--ink)">${esc(cn.join(' + ')||'– kein Bereich –')}</b> · ändern</summary><div class="chips">${S.cats.map(c=>`<label class="chip"><input type="checkbox" data-prod="${id}" data-f="cat" data-cid="${c.id}" data-rr="prices"${p.cats.includes(c.id)?' checked':''}>${esc(c.name)}</label>`).join('')}</div></details>
+    <div class="row small"><input type="text" data-prod="${id}" data-f="note" value="${esc(p.note)}" placeholder="Notiz" style="flex:1"><label class="est"><input type="checkbox" data-prod="${id}" data-f="est"${p.est?' checked':''}> Schätzwert</label><button class="btn sm ghost" data-act="delProd" data-id="${id}" title="Ticket löschen">✕ löschen</button></div></div>`;
+  return h;
+}
+
+/* ================= Ereignisse ================= */
+function setTab(t){S.ui.tab=t;save();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  if(t==='tracker')renderTracker();if(t==='rechner')scheduleCalc();else setSticky(null);scrollTo(0,0)}
+function readVal(el){if(el.type==='checkbox')return el.checked;if(el.type==='number')return el.value===''?'':+el.value;return el.value}
+function onEdit(e){
+  const el=e.target,ds=el.dataset;if(!ds)return;const v=readVal(el),chg=e.type==='change';
+  if(ds.h){if(ds.h==='start'){if(!isISO(v))return;S.horizon.start=v}else S.horizon.months=+v||12;save();scheduleCalc();if(chg)renderUsage();return}
+  if(ds.cat){const c=catById(ds.cat);if(!c)return;if((ds.f==='from'||ds.f==='to')&&v!==''&&!isISO(v))return;c[ds.f]=v;save();scheduleCalc();if(chg&&ds.rr==='usage')renderUsage();return}
+  if(ds.prod){const p=S.products.find(x=>x.id===ds.prod);if(!p)return;
+    if(ds.f==='cat'){if(!chg)return;const on=el.checked;p.cats=on?[...new Set([...p.cats,ds.cid])]:p.cats.filter(x=>x!==ds.cid)}
+    else{if((ds.f==='from'||ds.f==='to')&&v!==''&&!isISO(v))return;p[ds.f]=v}
+    save();scheduleCalc();if(chg&&ds.rr==='prices')renderPrices();return}
+  if(ds.ce){const c=catById(ds.ce);if(!c)return;c[ds.f]=v;save();if(chg){renderUsage();scheduleCalc()}return}
+  if(ds.sui){S.ui[ds.sui]=v;save();if(chg)renderResults();return}
+  if(ds.ui){
+    if(ds.ui==='trDate'){if(isISO(v)){UI.trDate=v;if(chg)renderTracker()}return}
+    const k=ds.ui.split('.')[1],o=UI.own;
+    if(k==='cat'){if(!chg)return;o.cats=el.checked?[...new Set([...o.cats,ds.cid])]:o.cats.filter(x=>x!==ds.cid);return}
+    o[k]=v;if(k==='prodId'&&chg){ownPrefill();renderTracker()}
+    else if(k==='start'&&chg&&o.prodId){const p=S.products.find(x=>x.id===o.prodId);if(p&&isRolling(p)&&isISO(v)){o.end=t2iso(iso2t(v)+(Math.round(+p.days||1)-1)*DAY);renderTracker()}}
+  }
+}
+document.addEventListener('input',onEdit);document.addEventListener('change',onEdit);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){setTab(b.dataset.tab);return}
+  const a=b.dataset.act;if(!a)return;
+  if(a==='inc'){addLog(isISO(UI.trDate)?UI.trDate:todayISO(),b.dataset.id,+b.dataset.n);save();renderTracker();renderUsage();return}
+  if(a==='delLog'){S.log=S.log.filter(x=>!(x.d===b.dataset.d&&x.c===b.dataset.c));save();renderTracker();return}
+  if(a==='fromTracker'){const c=catById(b.dataset.id),r=trackerRate(b.dataset.id);if(!c||!r)return;
+    c.enabled=true;c.per='week';c.amount=Math.round(r.perWeek*4)/4;if(c.multi)c.perDay=Math.max(.5,Math.round(r.perDay*2)/2);if(c.dist==='blocks')c.dist='even';c.from='';c.to='';
+    save();renderUsage();setTab('rechner');return}
+  if(a==='own'){const p=S.products.find(x=>x.id===b.dataset.prod);if(!p)return;
+    S.owned.push({id:uid(),prodId:p.id,name:p.name,cats:p.cats.slice(),price:+p.price,start:b.dataset.s,end:b.dataset.e});save();
+    b.textContent='✓ im Tracker';b.disabled=true;return}
+  if(a==='ownAdd'){const o=UI.own;const p=S.products.find(x=>x.id===o.prodId);
+    const t={id:uid(),prodId:p?p.id:null,name:(o.name||'').trim()||(p?p.name:'Ticket'),cats:(p?p.cats:o.cats).slice(),price:+o.price||0,start:o.start,end:o.end};
+    if(!isISO(t.start)||!isISO(t.end)||t.end<t.start){alert('Bitte gültiges Start- und Enddatum angeben.');return}
+    if(!t.cats.length){alert('Bitte mindestens einen Bereich wählen.');return}
+    S.owned.push(t);save();UI.own={prodId:'',name:'',price:'',start:todayISO(),end:'',cats:[]};renderTracker();return}
+  if(a==='ownDel'){if(!confirm('Ticket aus dem Tracker entfernen? Deine Fahrten-Einträge bleiben erhalten.'))return;S.owned=S.owned.filter(x=>x.id!==b.dataset.id);save();renderTracker();return}
+  if(a==='addCat'){const id='c'+uid();S.cats.push(Cat(id,'Neuer Bereich','Eigene','Nutzung','Nutzungen',false,{amount:1,per:'week'}));S.products.push(Prod('p'+uid(),'Einzelpreis',[id],10,{type:'single'}));save();renderPrices();renderUsage();scheduleCalc();return}
+  if(a==='delCat'){const c=catById(b.dataset.id);if(!c||!confirm(`Bereich „${c.name}“ löschen? Tickets bleiben erhalten, die Tracker-Einträge dieses Bereichs werden gelöscht.`))return;
+    S.cats=S.cats.filter(x=>x!==c);S.products.forEach(p=>p.cats=p.cats.filter(x=>x!==c.id));S.log=S.log.filter(x=>x.c!==c.id);save();renderPrices();renderUsage();scheduleCalc();return}
+  if(a==='addProd'){const cid=b.dataset.cat||(S.cats[0]&&S.cats[0].id);S.products.push(Prod('p'+uid(),'Neues Ticket',cid?[cid]:[],50,{days:30}));save();renderPrices();scheduleCalc();return}
+  if(a==='delProd'){const p=S.products.find(x=>x.id===b.dataset.id);if(!p||!confirm(`Ticket „${p.name}“ löschen?`))return;S.products=S.products.filter(x=>x!==p);save();renderPrices();scheduleCalc();return}
+  if(a==='reset'){if(!confirm('Bereiche, Tickets, Preise und Nutzungsangaben auf Standard zurücksetzen? Tracker-Einträge und deine Tickets bleiben erhalten.'))return;
+    const d=defaults();S.cats=d.cats;S.products=d.products;S.horizon=d.horizon;save();renderAll();return}
+  if(a==='export'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=`lohnt-sichs-${todayISO()}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
+  if(a==='import'){$('#importFile').click();return}
+});
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const s=JSON.parse(r.result);if(!Array.isArray(s.cats)||!Array.isArray(s.products))throw 0;S=migrate(s);save();renderAll();alert('Import erfolgreich.')}catch(err){alert('Die Datei konnte nicht gelesen werden.')}e.target.value=''};r.readAsText(f)});
+function renderAll(){renderUsage();renderPrices();renderTracker();setTab(S.ui.tab||'rechner');scheduleCalc()}
+renderAll();
+</script>
+</body>
+</html>
