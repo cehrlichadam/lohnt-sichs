@@ -129,18 +129,60 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
 a{color:var(--accent-ink)}
 .src{font-size:13px;color:var(--ink2)}
 .src li{margin:2px 0}
+/* Fragen */
+#ask{max-width:820px;margin:0 auto}
+.askcard{padding:22px 20px}
+.asktitle{font-size:24px!important;margin:0 0 6px!important;letter-spacing:-.01em}
+.askbox{display:flex;gap:8px;margin-top:14px}
+.askbox input{flex:1;font-size:16px;padding:11px 13px;border-radius:11px;background:var(--bg)}
+.askbox .btn{padding:10px 16px;border-radius:11px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{border:1px solid var(--ring);background:var(--card);border-radius:18px;padding:7px 13px;cursor:pointer;font-size:14px;text-align:left;line-height:1.3}
+.opt:hover{border-color:var(--accent)}
+.opt.hl{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.opt.sel{background:var(--soft);border-color:var(--accent);color:var(--accent-ink)}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%;padding:9px 13px;border-radius:15px;font-size:15px;line-height:1.45}
+.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--ring);border-bottom-left-radius:5px}
+.msg.bot.past{color:var(--ink2);font-size:14px;padding:6px 12px}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff;border:0;border-bottom-right-radius:5px;font:inherit;font-size:15px;text-align:right;cursor:pointer}
+.msg.me:hover{filter:brightness(1.08)}
+.msg.me.first{cursor:default;font-weight:600;filter:none}
+.msg.me .edit{opacity:.75;margin-left:8px;font-size:12px}
+.msg .hint{color:var(--ink2);font-size:13px;margin-top:4px}
+.answer{margin:2px 0 4px;padding-left:2px}
+.answer .row{margin-top:10px}
+.seglabel{font-size:13px;color:var(--ink2);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--ring);border-radius:9px;padding:2px;background:var(--card);gap:2px}
+.seg button{border:0;background:none;padding:4px 11px;border-radius:7px;cursor:pointer;color:var(--ink2);font-size:13px}
+.seg button.on{background:var(--accent);color:#fff}
+#verdict{margin-top:16px}
+.vcard{border-left:5px solid var(--accent)}
+.vcard.yes{border-left-color:var(--good)}
+.vcard.no{border-left-color:var(--bad)}
+.vhead{display:flex;gap:10px;align-items:center}
+.vhead h2{font-size:21px;margin:0;letter-spacing:-.01em}
+.vhead .ico{width:30px;height:30px;font-size:16px}
+.vhead .ico.i{background:var(--accent);color:#fff}
+.vcard .lead{margin:10px 0 0;font-size:15px}
+.steps li{margin:5px 0}
+.tag.good-tag{color:var(--good-ink);border-color:var(--good)}
+input.err{border-color:var(--bad)!important;outline:1px solid var(--bad)}
+@media (max-width:640px){.msg{max-width:94%}.askbox{flex-direction:column}.tabs button{padding:6px 9px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>Lohnt sich's?</h1><p>Rechner für Tickets, Abos und Saisonkarten, mit Tracker</p></div>
+  <div class="brand"><h1>Lohnt sich's?</h1><p>Frag, ob sich ein Ticket, Abo oder eine Saisonkarte lohnt</p></div>
   <nav class="tabs" role="tablist">
-    <button data-tab="rechner">Rechner</button>
+    <button data-tab="fragen">Fragen</button>
     <button data-tab="tracker">Tracker</button>
-    <button data-tab="preise">Tickets &amp; Preise</button>
+    <button data-tab="rechner">Profil</button>
+    <button data-tab="preise">Preise</button>
   </nav>
 </header>
 <main>
+  <section id="tab-fragen" class="tab"><div id="ask"></div></section>
   <section id="tab-rechner" class="tab">
     <div class="layout">
       <div id="usage"></div>
@@ -204,7 +246,7 @@ function defaults(){
       Prod('reg_einzel','Einzelticket Region (Ø)',['region'],6,{type:'single',est:true,note:'Durchschnittspreis deiner Strecken eintragen'}),
       Prod('kt_region','KlimaTicket Region (NÖ + Bgld)',['region'],570,{days:365,note:'Preis 2027 · ohne Wien'}),
       Prod('kt_metro','KlimaTicket MetropolRegion',['wien','region'],1053.10,{days:365,note:'Wien + NÖ + Burgenland (VOR) · Preis 2027'}),
-      Prod('kt_oe','KlimaTicket Ö Classic',['wien','bahn','region'],1400,{days:365,note:'Mit Start bis 31.12.2026 · ab 2027 laut Medienberichten 1.428 € · Jugend/Senior 1.050 €'}),
+      Prod('kt_oe','KlimaTicket Ö Classic',['bahn','wien','region'],1400,{days:365,note:'Mit Start bis 31.12.2026 · ab 2027 laut Medienberichten 1.428 € · Jugend/Senior 1.050 €'}),
       Prod('lime_ride','Lime-Fahrt (Ø 10 min)',['scooter'],4.00,{type:'single',est:true,note:'≈ 1 € Entsperren + 10 min × 0,30 € · Preis in der App prüfen'}),
       Prod('lime_prime','LimePrime (Fahrt-Flatrate)',['scooter'],0.99,{days:30,cover:'fixed',coverValue:1.5,est:true,note:'Beispielwerte aus Deutschland (0,99 €/Monat, Fahrt bis 20 min 1,50 €) · Wien-Preis in der App prüfen'}),
       Prod('lime_200','Lime-Minutenpaket 200 min',['scooter'],21.99,{days:30,cover:'quota',coverValue:20,est:true,note:'200 min ≈ 20 Fahrten à 10 min, 30 Tage gültig'}),
@@ -218,7 +260,7 @@ function defaults(){
       Prod('snowcard','Snow Card Tirol 26/27',['ski_kitz','ski_tirol'],1227,{validity:'fixed',from:'2026-10-01',to:'2027-05-03',note:'90+ Skigebiete in Tirol · Vorverkauf war 1.080 €'})
     ],
     log:[], owned:[],
-    ui:{tab:'rechner',chartCat:'wien'}
+    ui:{tab:'fragen',chartCat:'wien',chartCatQ:'',sess:null,recent:[]}
   };
 }
 function load(){
@@ -232,10 +274,13 @@ function migrate(s){
   s.products=s.products.map(p=>Object.assign(Prod(p.id,p.name,p.cats||[],p.price),p));
   s.log=Array.isArray(s.log)?s.log:[]; s.owned=Array.isArray(s.owned)?s.owned:[];
   s.ui=Object.assign({},d.ui,s.ui||{});
+  if(!(s.v>=2)){ // v2: Fragen-Assistent als Start, KlimaTicket Ö zuerst als Bahn-Ticket
+    s.v=2;s.ui.tab='fragen';const k=s.products.find(p=>p.id==='kt_oe');if(k&&k.cats[0]==='wien'&&k.cats.includes('bahn'))k.cats=['bahn',...k.cats.filter(x=>x!=='bahn')]}
+  if(!Array.isArray(s.ui.recent))s.ui.recent=[];
   return s;
 }
 let S=load();
-const UI={trDate:todayISO(),own:{prodId:'',name:'',price:'',start:todayISO(),end:'',cats:[]}};
+const UI={trDate:todayISO(),own:{prodId:'',name:'',price:'',start:todayISO(),end:'',cats:[]},seg:{},msel:{}};
 let saveTimer; function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},150)}
 
 /* ================= Rechenkern ================= */
@@ -248,10 +293,15 @@ function candidates(c,h0,H){
   let a=0,b=H-1;
   if(isISO(c.from))a=Math.max(a,Math.round((iso2t(c.from)-h0)/DAY));
   if(isISO(c.to))b=Math.min(b,Math.round((iso2t(c.to)-h0)/DAY));
+  // Pause (Urlaub, Homeoffice): ein Block ohne Nutzung, bevorzugt ab Mitte Juli
+  let x0=-1,x1=-2;const aw=Math.round((+c.away||0)*7);
+  if(aw>0&&b>=a){const len=Math.min(aw,b-a+1),y=new Date(h0+a*DAY).getUTCFullYear();let s=-1;
+    for(const yy of [y,y+1]){const t=Math.round((Date.UTC(yy,6,15)-h0)/DAY);if(t>=a&&t+len-1<=b){s=t;break}}
+    if(s<0)s=a+Math.floor((b-a+1-len)/2);x0=s;x1=s+len-1}
   const cand=[];
-  for(let d=a;d<=b;d++){const wd=new Date(h0+d*DAY).getUTCDay(),we=wd===0||wd===6;
+  for(let d=a;d<=b;d++){if(d>=x0&&d<=x1)continue;const wd=new Date(h0+d*DAY).getUTCDay(),we=wd===0||wd===6;
     if(c.dist==='weekend'&&!we)continue; if(c.dist==='weekdays'&&we)continue; cand.push(d)}
-  return {cand,span:Math.max(0,b-a+1)};
+  return {cand,span:Math.max(0,b-a+1-Math.max(0,x1-x0+1))};
 }
 const targetT=(c,span,amount)=>{const x=+amount||0;return c.per==='week'?x*span/7:c.per==='month'?x*span/30.4375:x};
 // Erzeugt einen Kalender: u[d] = Anzahl Nutzungen an Tag d
@@ -280,22 +330,40 @@ function buildModel(st,opt={}){
   const cats=st.cats.filter(c=>c.enabled);
   const idx=new Map(cats.map((c,i)=>[c.id,i]));
   const usage=cats.map(c=>genUsage(c,h0,H,opt.amounts&&c.id in opt.amounts?opt.amounts[c.id]:c.amount,(opt.extra&&opt.extra[c.id])||0));
-  const prods=st.products.filter(p=>p.enabled!==false&&(+p.price)>=0&&p.cats.some(id=>idx.has(id)));
+  const prods=[...st.products,...ownProducts(st,h0)].filter(p=>p.enabled!==false&&(+p.price)>=0&&p.cats.some(id=>idx.has(id)));
   const perUse=cats.map(()=>Infinity),single=cats.map(()=>null);
   for(const p of prods)if(p.type==='single')for(const id of p.cats){const i=idx.get(id);if(i!=null&&+p.price<perUse[i]){perUse[i]=+p.price;single[i]=p}}
-  const catPasses=cats.map(()=>[]),globals=[];
+  const catPasses=cats.map(()=>[]),globals=[],promote=new Set(opt.promote||[]);
   for(const p of prods){
     if(p.type==='single')continue;
     const pc=p.cats.map(id=>idx.get(id)).filter(i=>i!=null);
     const w=prodWindow(p,h0,H);if(w[1]<w[0])continue;
-    if(p.type==='pass'&&pc.length===1)catPasses[pc[0]].push({p,w});else globals.push({p,pc,w});
+    if(p.type==='pass'&&pc.length===1&&!promote.has(p.id))catPasses[pc[0]].push({p,w});else globals.push({p,pc,w});
   }
+  // Rollierende Kombi-Zeitkarten ab dem ersten bis zum letzten Nutzungstag kaufen
+  for(const g of globals){if(!isRolling(g.p))continue;let f=-1,l=-1;
+    for(const ci of g.pc){const u=usage[ci];for(let d=0;d<H;d++)if(u[d]){if(f<0||d<f)f=d;break}for(let d=H-1;d>=0;d--)if(u[d]){if(d>l)l=d;break}}
+    if(f>=0)g.w=[f,l]}
   // Komponenten: Bereiche, die über Kombi-Tickets zusammenhängen, werden gemeinsam optimiert
   const par=cats.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
   for(const g of globals)for(let k=1;k<g.pc.length;k++)par[find(g.pc[k])]=find(g.pc[0]);
   const cm=new Map();cats.forEach((_,i)=>{const r=find(i);if(!cm.has(r))cm.set(r,{cats:[],globals:[]});cm.get(r).cats.push(i)});
   globals.forEach((g,gi)=>cm.get(find(g.pc[0])).globals.push(gi));
-  return {h0,H,cats,idx,usage,prods,perUse,single,catPasses,globals,comps:[...cm.values()]};
+  const tail=cats.map(c=>!isISO(c.to)&&c.per!=='total');
+  return {h0,H,cats,idx,usage,prods,perUse,single,catPasses,globals,tail,comps:[...cm.values()]};
+}
+// Schon gekaufte Tickets (Tracker) zählen als bezahlt: Preis 0, gültig von Start bis Ende
+function ownProducts(st,h0){
+  const out=[],from=t2iso(h0);
+  for(const t of st.owned||[]){
+    if(!isISO(t.start)||!isISO(t.end)||t.end<from||!(t.cats||[]).length)continue;
+    const base=st.products.find(p=>p.id===t.prodId);
+    const p=Prod('own:'+t.id,(t.name||'Ticket')+' (hast du)',t.cats.slice(),0,{validity:'fixed',from:t.start,to:t.end,own:true,
+      cover:base&&base.type==='pass'?base.cover||'free':'free',coverValue:base?+base.coverValue||0:0});
+    if(base&&base.type==='bundle')Object.assign(p,{type:'bundle',n:base.n,bundleUnit:base.bundleUnit});
+    out.push(p);
+  }
+  return out;
 }
 // Dynamische Programmierung: billigste Abdeckung eines Bereichs mit Einzel + Zeitkarten
 function catDP(H,passList,u,pu,o={}){
@@ -313,30 +381,33 @@ function catDP(H,passList,u,pu,o={}){
       return 0};
     pp.push({p,price:+p.price||0,rolling:isRolling(p),D:Math.max(1,Math.round(+p.days||1)),a:x.w[0],b:x.w[1],resid});
   }
-  const dp=new Float64Array(H+1),ch=new Int16Array(H+1).fill(-1),st=new Int32Array(H+1);
+  const dp=new Float64Array(H+1),ch=new Int16Array(H+1).fill(-1),st=new Int32Array(H+1);let prH=1;
   for(let i=1;i<=H;i++){
     const d=i-1;let best,c=-1,s0=i-1;
     if(!u[d])best=dp[i-1];else best=!o.noPayg&&isFinite(pu[d])?dp[i-1]+u[d]*pu[d]:Infinity;
     for(let j=0;j<pp.length;j++){const q=pp[j];let s;
       if(q.rolling)s=Math.max(0,i-q.D);else{if(i!==q.b+1)continue;s=q.a}
       const val=dp[s]+q.price+q.resid(s,i);if(val<best-1e-9){best=val;c=j;s0=s}}
+    // Zeitkarte, die über das Zeitraumende hinaus läuft: nur der Anteil im Zeitraum zählt (Nutzung geht danach weiter)
+    if(o.tail&&i===H)for(let j=0;j<pp.length;j++){const q=pp[j];if(!q.rolling||q.D<2)continue;
+      for(let s=Math.max(0,H-Math.floor(q.D*.9));s<H;s++){const f=(H-s)/q.D,val=dp[s]+q.price*f+q.resid(s,H);if(val<best-1e-9){best=val;c=j;s0=s;prH=f}}}
     dp[i]=best;ch[i]=c;st[i]=s0;
   }
   const segs=[];let paygUses=0,paygCost=0,i=H;
   while(i>0){
     if(ch[i]<0){const d=i-1;if(u[d]&&pu[d]>0&&isFinite(pu[d])){paygUses+=u[d];paygCost+=u[d]*pu[d]}i--}
-    else{segs.push({j:ch[i],s:st[i],i});i=st[i]}
+    else{segs.push({j:ch[i],s:st[i],i,pr:i===H&&prH<1&&st[i]>H-pp[ch[i]].D&&pp[ch[i]].rolling?prH:1});i=st[i]}
   }
   segs.reverse();
   // Aufeinanderfolgende gleiche Zeitkarten lückenlos ab dem ersten Nutzungstag anordnen (gleiche Kosten, sinnvollere Kaufdaten)
   const buys=[];
   for(let k=0;k<segs.length;){
-    const q=pp[segs[k].j];let m=k+1;
-    if(q.rolling&&(q.p.cover||'free')!=='quota')while(m<segs.length&&segs[m].j===segs[k].j&&U[segs[m].s]===U[segs[m-1].i])m++; // nur nutzungsfreie Tage dazwischen
+    const q=pp[segs[k].j];let m=k+1;const full=segs[k].pr===1;
+    if(q.rolling&&full&&(q.p.cover||'free')!=='quota')while(m<segs.length&&segs[m].j===segs[k].j&&segs[m].pr===1&&U[segs[m].s]===U[segs[m-1].i])m++; // nur nutzungsfreie Tage dazwischen
     const A=segs[k].s,B=segs[m-1].i,out=[];
-    if(q.rolling){let d=A;while(d<B){while(d<B&&!u[d])d++;if(d>=B)break;const e=Math.min(B,d+q.D);out.push({p:q.p,s:d,e:Math.min(H-1,d+q.D-1),price:q.price,resid:q.resid(d,e),uses:U[e]-U[d]});d=e}}
-    if(!q.rolling||out.length!==m-k){out.length=0;for(let t=k;t<m;t++){const g=segs[t];let s1=g.s;if(q.rolling)while(s1<g.i-1&&!u[s1])s1++;
-      out.push({p:q.p,s:s1,e:q.rolling?Math.min(H-1,s1+q.D-1):q.b,price:q.price,resid:q.resid(g.s,g.i),uses:U[g.i]-U[g.s]})}}
+    if(q.rolling&&full){let d=A;while(d<B){while(d<B&&!u[d])d++;if(d>=B)break;const e=Math.min(B,d+q.D);out.push({p:q.p,s:d,e:Math.min(H-1,d+q.D-1),price:q.price,resid:q.resid(d,e),uses:U[e]-U[d]});d=e}}
+    if(!q.rolling||!full||out.length!==m-k){out.length=0;for(let t=k;t<m;t++){const g=segs[t];let s1=g.s;if(q.rolling&&g.pr===1)while(s1<g.i-1&&!u[s1])s1++;
+      out.push({p:q.p,s:s1,e:q.rolling?Math.min(H-1,s1+q.D-1):q.b,price:q.price*g.pr,pr:g.pr,resid:q.resid(g.s,g.i),uses:U[g.i]-U[g.s]})}}
     buys.push(...out);k=m;
   }
   return {cost:dp[H],buys,paygUses,paygCost,uses:U[H]};
@@ -348,7 +419,7 @@ function evalComp(M,comp,assign,o){
   comp.globals.forEach((gi,k)=>{
     const n=assign[k];if(!n)return;const g=M.globals[gi],p=g.p,[a,b]=g.w,val={};let uses=0;
     if(p.type==='pass'){
-      const rep=isRolling(p)?Math.ceil(H/Math.max(1,Math.round(+p.days||1))):1;
+      const rep=isRolling(p)?Math.ceil((b-a+1)/Math.max(1,Math.round(+p.days||1))):1;
       const cv=p.cover||'free',v=+p.coverValue||0;
       for(const ci of g.pc){let s=0;for(let d=a;d<=b;d++){const x=pu[ci][d];if(u[ci][d]){uses+=u[ci][d];s+=u[ci][d]*(isFinite(x)?x:0)}pu[ci][d]=cv==='percent'?x*v/100:cv==='fixed'?Math.min(x,v):0}val[ci]=s}
       cost+=rep*p.price;gb.push({p,count:rep,price:rep*p.price,a,b,uses,val});
@@ -362,11 +433,12 @@ function evalComp(M,comp,assign,o){
     }
   });
   const res={};
-  for(const ci of comp.cats){res[ci]=catDP(H,M.catPasses[ci],u[ci],pu[ci],o);cost+=res[ci].cost}
+  for(const ci of comp.cats){res[ci]=catDP(H,M.catPasses[ci],u[ci],pu[ci],M.tail[ci]?Object.assign({tail:true},o):o);cost+=res[ci].cost}
   return {cost,gb,res};
 }
 function optionsFor(M,gi,o){
   const g=M.globals[gi],p=g.p,f=o.force||{};
+  if(p.own)return [1];
   if(o.exclude&&o.exclude.has(p.id))return [0];
   let tot=0,days=0;for(const ci of g.pc)for(let d=g.w[0];d<=g.w[1];d++){const x=M.usage[ci][d];if(x>0){tot+=x;days++}}
   if(p.type==='pass'){if(p.id in f)return [f[p.id]?1:0];return tot>0?[0,1]:[0]}
@@ -426,7 +498,7 @@ function renderUsage(){
     <label>ab <input type="date" data-h="start" value="${esc(S.horizon.start)}"></label>
     <label>für <select data-h="months" data-rr="usage">${[1,2,3,4,5,6,9,12,18,24].map(m=>`<option value="${m}"${+S.horizon.months===m?' selected':''}>${m} ${m===1?'Monat':'Monate'}</option>`).join('')}</select></label>
     <span class="muted small">bis ${fmtDate(h0+(H-1)*DAY)}</span></div>
-    <p class="muted small" style="margin:8px 0 0">Gib an, wie oft du was nutzt. Im Ergebnis siehst du die billigste Kombination, ob sich jedes Ticket lohnt und ab wann.</p></div>`;
+    <p class="muted small" style="margin:8px 0 0">Dein Profil: alle Angaben auf einmal. Die Antworten im Tab „Fragen“ landen automatisch hier. Rechts siehst du die billigste Kombination für alles zusammen.</p></div>`;
   for(const [g,list] of groupCats(S.cats)){
     h+=`<h3 class="grp">${esc(g)}</h3>`;
     for(const c of list){
@@ -440,6 +512,7 @@ function renderUsage(){
         <div class="row"><select data-cat="${c.id}" data-f="dist" data-rr="usage">${Object.entries(DIST).map(([k,v])=>`<option value="${k}"${c.dist===k?' selected':''}>${v}</option>`).join('')}</select>
           ${c.dist==='blocks'?`<label>Blöcke à <input type="number" min="1" step="1" data-cat="${c.id}" data-f="block" value="${esc(c.block)}" style="width:58px"> Tage</label>`:''}</div>
         <div class="row small"><label>von <input type="date" data-cat="${c.id}" data-f="from" value="${esc(c.from)}"></label><label>bis <input type="date" data-cat="${c.id}" data-f="to" value="${esc(c.to)}"></label>
+          ${c.per!=='total'?`<label>Pause <input type="number" min="0" step="1" data-cat="${c.id}" data-f="away" value="${esc(c.away||0)}" style="width:58px"> Wochen</label>`:''}
           ${hasLog?`<button class="btn sm" data-act="fromTracker" data-id="${c.id}">Aus Tracker übernehmen</button>`:''}</div>
         <div class="cat-sum" id="sum-${c.id}"></div>`;
       }
@@ -491,7 +564,8 @@ function renderResults(){
     <li>Aus deinen Angaben entsteht ein Kalender: an welchen Tagen du wie oft fährst oder Ski fährst.</li>
     <li>Pro Bereich findet ein Optimierer (dynamische Programmierung) die billigste Folge aus Einzeltickets und Zeitkarten. 7- und 31-Tage-Karten dürfen an jedem Tag starten.</li>
     <li>Kombi-Tickets für mehrere Bereiche (KlimaTicket, SuperSkiCard …) und Kontingente (10 flexible Skitage, Minutenpakete) werden in allen sinnvollen Kombinationen durchprobiert.</li>
-    <li>Kombi-Zeitkarten mit festem Zeitraum gelten nur darin. Rollierende Kombis werden ab Planungsbeginn gekauft.</li>
+    <li>Kombi-Zeitkarten mit festem Zeitraum gelten nur darin. Rollierende Kombis werden ab dem ersten Nutzungstag gekauft.</li>
+    <li>Läuft eine Zeitkarte über das Ende des Zeitraums hinaus, zählt nur der Anteil im Zeitraum (du fährst danach ja weiter). Tickets, die du schon hast, zählen als bezahlt.</li>
     <li>Vereinfachungen: konstante Preise (keine Saisonstaffel, keine Preiserhöhung mitten im Zeitraum). Kontingente werden für die teuersten Tage eingesetzt.</li></ul></details></div>`;
   el.innerHTML=h;
   renderChart(M);
@@ -506,7 +580,7 @@ function planLines(M,best){
     const u=cats.every(c=>c.units===cats[0].units)&&cats[0]?cats[0].units:'Nutzungen';
     if(p.type==='pass'){
       const s=M.h0+g.a*DAY,e=isRolling(p)?M.h0+(g.a+g.count*Math.round(+p.days||1)-1)*DAY:M.h0+g.b*DAY;
-      L.push({name:p.name,count:g.count,total:g.price,est:p.est,sub:`${esc(cats.map(c=>c.name).join(' + '))} · ${isRolling(p)?'ab '+fmtDate(s):validityText(p)} · deckt ${num(g.uses)} ${esc(u)} ab`,own:{prod:p.id,s:t2iso(s),e:t2iso(isRolling(p)?M.h0+(g.a+Math.round(+p.days||1)-1)*DAY:e)}});
+      L.push({name:p.name,count:g.count,total:g.price,est:p.est,sub:`${esc(cats.map(c=>c.name).join(' + '))} · ${isRolling(p)?'ab '+fmtDate(s):validityText(p)} · deckt ${num(g.uses)} ${esc(u)} ab`,own:p.own?null:{prod:p.id,s:t2iso(s),e:t2iso(isRolling(p)?M.h0+(g.a+Math.round(+p.days||1)-1)*DAY:e)}});
     }else L.push({name:p.name,count:g.count,total:g.price,est:p.est,sub:`${num(g.used)} von ${num(g.cap)} ${p.bundleUnit==='use'?'Nutzungen':'Tagen'} verplant · deckt ${num(g.uses)} ${esc(u)} ab`});
   }
   M.cats.forEach((c,ci)=>{const r=best.res[ci];if(!r)return;
@@ -516,7 +590,8 @@ function planLines(M,best){
       const dates=list.slice(0,4).map(b=>fmtDate(M.h0+b.s*DAY)).join(', ')+(list.length>4?` +${list.length-4} weitere`:'');
       let sub=`${esc(c.name)} · ${isRolling(p)?(list.length===1?'ab ':'Start: ')+dates:validityText(p)} · ${num(uses)} ${esc(unitsOf(c,uses))}`;
       if(resid>0.005)sub+=` · inkl. ${eur(resid)} Restkosten (${eur(price)} Ticket)`;
-      L.push({name:p.name,count:list.length,total:price+resid,est:p.est,sub,own:{prod:p.id,s:t2iso(M.h0+list[0].s*DAY),e:t2iso(M.h0+list[0].e*DAY)}});
+      if(list.some(b=>b.pr<1))sub+=' · letzte Karte anteilig (läuft über den Zeitraum hinaus)';
+      L.push({name:p.name,count:list.length,total:price+resid,est:p.est,sub,own:p.own?null:{prod:p.id,s:t2iso(M.h0+list[0].s*DAY),e:t2iso(M.h0+list[0].e*DAY)}});
     }
     if(r.paygUses>0){const sp=M.single[ci];L.push({name:sp?sp.name:'Einzel',count:r.paygUses,total:r.paygCost,est:sp&&sp.est,sub:`${esc(c.name)} · Ø ${eur(r.paygCost/r.paygUses)} pro ${esc(c.unit)}`})}
   });
@@ -531,6 +606,7 @@ function shortPlan(M,r,comp){
 function comboChecks(M,best){
   const out=[];
   M.globals.forEach((g,gi)=>{
+    if(g.p.own)return;
     let tot=0;for(const ci of g.pc)for(let d=g.w[0];d<=g.w[1];d++)tot+=M.usage[ci][d];
     if(!tot)return;
     const p=g.p,comp=compOfGlobal(M,gi);
@@ -563,6 +639,7 @@ function productInsights(M,best){
     if(!M.catPasses[ci].length){h+=`<p class="muted small">Keine Zeitkarten für diesen Bereich angelegt.</p>`;return}
     const comp=compOfCat(M,ci);
     for(const x of M.catPasses[ci]){
+      if(x.p.own)continue;
       const p=x.p,buys=best.res[ci].buys.filter(b=>b.p.id===p.id);
       const D=isRolling(p)?Math.round(+p.days||1):x.w[1]-x.w[0]+1;
       let mx;if(isRolling(p))mx=maxWindow(M.usage[ci],D);else{mx=0;for(let d=x.w[0];d<=x.w[1];d++)mx+=M.usage[ci][d]}
@@ -587,21 +664,21 @@ function productInsights(M,best){
 
 /* ================= Diagramm: ab wann lohnt sich was? ================= */
 function curve(M,ci){
-  const c=M.cats[ci],pu0=M.perUse[ci],H=M.H;
+  const c=M.cats[ci],pu0=M.perUse[ci],H=M.H,CP=M.catPasses[ci].filter(x=>!x.p.own);
   const {cand,span}=candidates(c,M.h0,H);const C=cand.length;const per=c.multi?Math.max(0,+c.perDay||0):1;
   if(!C||!per||!span)return null;
   const toAmt=days=>c.per==='week'?days*7/span:c.per==='month'?days*30.4375/span:days;
   const phys=toAmt(C);let xmax,step;
-  if(c.per==='total'){let be=0;if(isFinite(pu0)&&pu0>0)for(const x of M.catPasses[ci])be=Math.max(be,(+x.p.price)/(pu0*per));
+  if(c.per==='total'){let be=0;if(isFinite(pu0)&&pu0>0)for(const x of CP)be=Math.max(be,(+x.p.price)/(pu0*per));
     xmax=Math.min(phys,Math.max(10,Math.ceil((+c.amount||0)*2),Math.ceil(be*1.3)));step=Math.max(1,Math.ceil(xmax/50))}
   else{xmax=phys;step=c.per==='week'?.25:.5;if(xmax/step>80)step=xmax/80}
   const xs=[];for(let x=0;x<=xmax+1e-9;x+=step)xs.push(Math.round(x*100)/100);
-  const strat=[{name:'Beste Mischung',passes:M.catPasses[ci],o:{},main:true}];
+  const strat=[{name:'Beste Mischung',passes:CP,o:{},main:true}];
   if(isFinite(pu0))strat.push({name:(M.single[ci]?M.single[ci].name:'Einzel')+' (nur Einzel)',passes:[],o:{}});
-  for(const x of M.catPasses[ci])strat.push({name:'nur '+x.p.name,passes:[x],o:{noPayg:true}});
+  for(const x of CP)strat.push({name:'nur '+x.p.name,passes:[x],o:{noPayg:true}});
   const series=strat.slice(0,8).map((s,k)=>({...s,color:`var(--s${k+1})`,vals:[]}));
   const pu=new Float64Array(H).fill(pu0);
-  for(const x of xs){const u=genUsage(c,M.h0,H,x,0);for(const s of series){const r=catDP(H,s.passes,u,pu,s.o);s.vals.push(isFinite(r.cost)?r.cost:null)}}
+  for(const x of xs){const u=genUsage(c,M.h0,H,x,0);for(const s of series){const r=catDP(H,s.passes,u,pu,M.tail[ci]?Object.assign({tail:true},s.o):s.o);s.vals.push(isFinite(r.cost)?r.cost:null)}}
   // Wechsel der günstigsten Einzel-Strategie
   const pure=series.slice(1),steps=[];
   xs.forEach((x,i)=>{if(x<=0)return;let bi=-1,bv=Infinity;pure.forEach((s,k)=>{const v=s.vals[i];if(v!=null&&v<bv-1e-9){bv=v;bi=k}});
@@ -612,13 +689,13 @@ function curve(M,ci){
   return {xs,series:shown,steps,pure,cur:Math.min(+c.amount||0,xmax),xlabel:`${PER[c.per]}${c.multi?` (à ${num(per)} ${c.units})`:''}`,c};
 }
 function niceTicks(max,n=5){if(!(max>0))return [0,1];const raw=max/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;const st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;const t=[];for(let v=0;v<max+st*.999;v+=st)t.push(Math.round(v*1000)/1000);return t}
-function renderChart(M){
-  const box=$('#chartcard');if(!box)return;
-  const opts=M.cats.map((c,ci)=>({c,ci})).filter(({ci})=>M.usage[ci].some(x=>x>0)||M.catPasses[ci].length);
+function renderChart(M,boxId='chartcard',uiKey='chartCat',allowed=null,def=null){
+  const box=document.getElementById(boxId);if(!box)return;
+  const opts=M.cats.map((c,ci)=>({c,ci})).filter(({c,ci})=>(!allowed||allowed.includes(c.id))&&(M.usage[ci].some(x=>x>0)||M.catPasses[ci].some(x=>!x.p.own)));
   if(!opts.length){box.remove();return}
-  let sel=opts.find(o=>o.c.id===S.ui.chartCat)||opts[0];
+  let sel=opts.find(o=>o.c.id===S.ui[uiKey])||opts.find(o=>o.c.id===def)||opts[0];
   const cd=curve(M,sel.ci);
-  let h=`<h2>Ab wann lohnt sich was?</h2><div class="row" style="margin:0 0 6px"><select data-sui="chartCat">${opts.map(o=>`<option value="${o.c.id}"${o.c.id===sel.c.id?' selected':''}>${esc(o.c.name)}</option>`).join('')}</select><span class="muted small">Kosten im Planungszeitraum je nach Nutzung (ohne Kombi-Tickets)</span></div>`;
+  let h=`<h2>Ab wann lohnt sich was?${opts.length===1?` <small>· ${esc(sel.c.name)}</small>`:''}</h2><div class="row" style="margin:0 0 6px">${opts.length>1?`<select data-sui="${uiKey}">${opts.map(o=>`<option value="${o.c.id}"${o.c.id===sel.c.id?' selected':''}>${esc(o.c.name)}</option>`).join('')}</select>`:''}<span class="muted small">Kosten im Zeitraum je nach Nutzung (ohne Kombi-Tickets)</span></div>`;
   if(!cd){box.innerHTML=h+'<p class="muted">Kein Zeitraum für diesen Bereich.</p>';return}
   const u=cd.c.per==='week'?'Tage/Woche':cd.c.per==='month'?'Tage/Monat':cd.c.units,ud=cd.c.per==='total'?dat(u):u;
   if(cd.steps.length){h+=`<p class="small" style="margin:4px 0 8px">Günstigste Einzelstrategie: ${cd.steps.map((s,i)=>{const nx=cd.steps[i+1];const nm=esc(cd.pure[s.k].name.replace(/^nur /,'').replace(/ \(nur Einzel\)$/,''));return i===0?(nx?`unter ${fNum2.format(nx.x)} ${ud}: <b>${nm}</b>`:`<b>${nm}</b>`):`ab ${fNum2.format(s.x)} ${ud}: <b>${nm}</b>`}).join(' → ')}</p>`}
@@ -690,7 +767,7 @@ function renderTracker(){
   h+=`</div>`;
   // Meine Tickets
   h+=`<div class="card"><h2>Meine Tickets <small>· lohnt es sich schon?</small></h2>`;
-  if(!S.owned.length)h+=`<p class="muted small">Noch keine Tickets eingetragen. Lege unten eines an oder klicke im Rechner bei einem Ticket auf „+ Tracker“.</p>`;
+  if(!S.owned.length)h+=`<p class="muted small">Noch keine Tickets eingetragen. Lege unten eines an oder klicke in einer Antwort bei einem Ticket auf „+ Tracker“.</p>`;
   for(const t of S.owned){
     const v=ticketValue(t,tT);const price=+t.price||0;const pct=price>0?Math.min(100,v.value/price*100):100;
     const s=iso2t(t.start),e=iso2t(t.end);const total=Math.round((e-s)/DAY)+1,elapsed=Math.max(0,Math.min(total,Math.round((tT-s)/DAY)+1)),left=Math.max(0,Math.round((e-tT)/DAY));
@@ -724,7 +801,7 @@ function renderTracker(){
   let any=false;
   for(const c of S.cats){let w=0,m=0,y=0;for(const e of S.log)if(e.c===c.id){const t=iso2t(e.d);if(t>tT)continue;if(t>=w0)w+=e.n;if(t>=m0)m+=e.n;if(t>=y0)y+=e.n}
     const r=trackerRate(c.id);if(!r)continue;any=true;
-    h+=`<tr><td>${esc(c.name)}<div><button class="btn sm ghost" style="padding-left:0;color:var(--accent-ink)" data-act="fromTracker" data-id="${c.id}">→ in den Rechner übernehmen</button></div></td><td class="r">${num(w)}</td><td class="r">${num(m)}</td><td class="r">${num(y)}</td><td class="r">${num(r.perYear)}</td></tr>`}
+    h+=`<tr><td>${esc(c.name)}<div><button class="btn sm ghost" style="padding-left:0;color:var(--accent-ink)" data-act="fromTracker" data-id="${c.id}">→ ins Profil übernehmen</button></div></td><td class="r">${num(w)}</td><td class="r">${num(m)}</td><td class="r">${num(y)}</td><td class="r">${num(r.perYear)}</td></tr>`}
   h+=`</tbody></table>${any?`<p class="muted small" style="margin:6px 0 0">Hochrechnung aus deinen Einträgen seit dem ersten Eintrag (mind. 7 Tage).</p>`:'<p class="muted small">Noch keine Einträge.</p>'}</div>`;
   // Verlauf
   const hist=S.log.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,120);
@@ -792,9 +869,411 @@ function prodEditor(p){
   return h;
 }
 
+/* ================= Frage-Assistent: verstehen ================= */
+const norm=s=>' '+String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const hasAlias=(n,a)=>a.endsWith('*')?n.includes(' '+a.slice(0,-1)):n.includes(' '+a+' ');
+const P_ALIAS={
+  wl_einzel:['einzelfahrt*','einzelfahrschein','fahrschein'],
+  wl_24h:['24 stunden','24h','24 h','tageskarte wien','tagesticket wien'],
+  wl_7t:['7 tage','7 tage wien','wochenkarte','wochenticket'],
+  wl_31t:['31 tage','31 tage wien','monatskarte','monatsticket','monatsabo'],
+  wl_jk:['jahreskarte','jahresticket','jahres ticket','jahresabo','klimaticket wien','jahreskarte wien','365 euro ticket'],
+  oebb_vc:['vorteilscard','vorteils card','vorteilskarte','vorteilscard classic','oebb card','bahncard'],
+  kt_oe:['klimaticket','klima ticket','klimaticket oe','klimaticket oesterreich','oesterreich ticket'],
+  kt_metro:['metropolregion','metropol region','klimaticket metropol*','vor ticket'],
+  kt_region:['klimaticket region','klimaticket noe','klimaticket niederoesterreich','klimaticket burgenland'],
+  lime_prime:['lime prime','limeprime','lime abo','lime pass','scooter abo','prime'],
+  lime_200:['minutenpaket','minuten paket','lime minuten','200 min*'],
+  kitz_6t:['6 tage','6 tages*','sechs tage','6 tageskarte'],
+  kitz_card:['kitzski card','kitz card','kitzbuehel card'],
+  ssc:['superskicard','super ski card','super skicard','superski*'],
+  ssc10:['10 tage flex*','superskicard 10','10 tageskarte','10 tages*','flexi*'],
+  snowcard:['snow card','snowcard*']
+};
+const WEAK=new Set(['jahresabo','jahreskarte','jahresticket','jahres ticket','monatskarte','monatsticket','monatsabo','wochenkarte','wochenticket','7 tage','31 tage','6 tage','prime','flexi*','24h','24 h','24 stunden','10 tages*','6 tages*']);
+const C_ALIAS={
+  wien:['wien','wiener linien','oeffi*','u bahn','ubahn','bim','strassenbahn','kernzone','bus'],
+  bahn:['zug*','bahn','oebb','westbahn','railjet','fernverkehr','bahnfahr*'],
+  region:['niederoesterreich','noe','burgenland','regionalzug','regionalverkehr','pendel*','vor'],
+  scooter:['lime','scooter','e scooter','escooter','roller','voi'],
+  ski_kitz:['kitzb*','kitz','kitzski','kirchberg','jochberg','pass thurn','resterhoehe','hahnenkamm'],
+  ski_tirol:['skiwelt','ski welt','tirol','soell','ellmau','westendorf','brixen','scheffau','going','hopfgarten','itter'],
+  ski_sbg:['saalbach','hinterglemm','leogang','fieberbrunn','salzburg','amade','ski amade','zell am see','kaprun','kitzsteinhorn','obertauern','flachau','wagrain','schladming','gastein','hochkoenig']
+};
+const SEASON=['saison*','season*'],SKI=['ski','skifahr*','skipass*','skitag*','skiurlaub','piste*','snowboard*','skigebiet*'];
+const STOP=new Set(('lohnt lohnen lohnts lohnt\'s lohnte rentiert rentieren rechnet zahlt sich s es sichs das der die den dem des ein eine einen einem einer eines fuer mich mir uns wir ich du man bei in im am an auf zu zum zur mit oder und noch wirklich eigentlich bzw beziehungsweise nehmen kaufen holen besorgen machen wenn ob was wie wo soll sollte sollen mal kann koennte wuerde waere ist sind fahren fahre faehrt nutzen nutze jetzt diese dieses diesen dieser naechste naechstes naechsten jahr jahre saison heuer winter sommer gut sinnvoll besser lieber vs versus statt als oder noch auch eher ganz gerade bitte euro').split(' '));
+const KIND={wien:'city',region:'city',bahn:'train',scooter:'scooter'};
+function kindOf(c){if(!c)return 'generic';if(KIND[c.id])return KIND[c.id];if(/^ski_/.test(c.id)||/skitag/i.test(c.unit||''))return 'ski';return 'generic'}
+const NICE={wien:'Öffis Wien',bahn:'Bahn Österreich',region:'Öffis NÖ & Burgenland',scooter:'E-Scooter',ski_kitz:'Kitzbühel (KitzSki)',ski_tirol:'Tirol (SkiWelt & Co.)',ski_sbg:'Salzburg (Saalbach & Co.)'};
+let DEFN=null;
+const shortName=c=>{DEFN=DEFN||Object.fromEntries(defaults().cats.map(x=>[x.id,x.name]));if(NICE[c.id]&&DEFN[c.id]===c.name)return NICE[c.id];return c.name.replace(/\s*\(.*?\)\s*/g,' ').replace(/^Ski /,'').trim()};
+const aliasP=p=>P_ALIAS[p.id]||[norm(p.name).trim()];
+function aliasC(c){if(C_ALIAS[c.id])return C_ALIAS[c.id];const n=norm(shortName(c)).trim();return [n,...n.split(' ').filter(w=>w.length>=5&&!STOP.has(w))]}
+const seasonProduct=c=>S.products.find(p=>p.enabled!==false&&p.type==='pass'&&p.cats.length===1&&p.cats[0]===c.id&&(!isRolling(p)||+p.days>=90))
+  ||S.products.filter(p=>p.enabled!==false&&p.type==='pass'&&!isRolling(p)&&p.cats.includes(c.id)).sort((a,b)=>a.price-b.price)[0];
+function guessName(t){let x=String(t).trim().replace(/[?!.]+$/,'');x=x.replace(/^(lohnt|lohnen|rentiert|rechnet)\s+(es\s+)?(sich\s+)?(für\s+mich\s+|für\s+uns\s+)?(ein|eine|einen|die|der|das|den)?\s*/i,'');return x?x[0].toUpperCase()+x.slice(1):'Mein Abo'}
+function parseQuestion(text){
+  const n=norm(text),toks=n.trim().split(' ').filter(Boolean),known=new Set();
+  const mark=a=>{const w=a.replace('*','').split(' ');for(const t of toks)if(w.includes(t)||(a.endsWith('*')&&t.startsWith(w[w.length-1])))known.add(t)};
+  const hitsP=[];
+  for(const p of S.products){if(p.enabled===false)continue;let b=null;for(const a of aliasP(p))if(a&&hasAlias(n,a)&&(!b||a.length>b.length))b=a;if(b){hitsP.push({p,a:b,weak:WEAK.has(b)});mark(b)}}
+  const hitsC=[];for(const c of S.cats)for(const a of aliasC(c))if(a&&hasAlias(n,a)){hitsC.push(c);mark(a);break}
+  const season=SEASON.some(a=>hasAlias(n,a)),ski=season||SKI.some(a=>hasAlias(n,a));SEASON.concat(SKI).forEach(a=>{if(hasAlias(n,a))mark(a)});
+  const unknown=toks.filter(t=>!known.has(t)&&!STOP.has(t)&&!/^\d+$/.test(t)&&t.length>2);
+  const catHitIds=new Set(hitsC.map(c=>c.id));
+  let hits=hitsP.filter(h=>!h.weak||h.p.cats.some(id=>catHitIds.has(id))||!unknown.length);
+  // Mehrdeutige Kurzbegriffe (6 Tage, 7 Tage …) nur im passenden Kontext
+  hits=hits.filter(h=>!(h.weak&&ski&&kindOf(catById(h.p.cats[0]))!=='ski')&&!(h.weak&&!ski&&kindOf(catById(h.p.cats[0]))==='ski'&&!hitsC.length));
+  // Längster Treffer schlägt kürzere Treffer, die darin enthalten sind (KlimaTicket Region > KlimaTicket)
+  hits=hits.filter(h=>!hits.some(o=>o!==h&&o.a.length>h.a.length&&o.a.replace('*','').includes(h.a.replace('*',''))));
+  let targets=hits.sort((a,b)=>b.a.length-a.a.length).map(h=>h.p).filter(p=>p.type!=='single');
+  // Ortsnamen wie „Salzburg“ nur als Skigebiet lesen, wenn es ums Skifahren geht
+  if(!ski&&!hits.some(h=>h.p.cats.some(id=>kindOf(catById(id))==='ski'))&&(hitsC.some(c=>kindOf(c)!=='ski')||hits.length))for(let k=hitsC.length-1;k>=0;k--)if(kindOf(hitsC[k])==='ski')hitsC.splice(k,1);
+  const areaHits=hitsC.filter(c=>kindOf(c)==='ski');
+  const targets0=targets.slice();
+  if(season)for(const c of areaHits){const sp=seasonProduct(c);if(sp&&!targets.includes(sp))targets.push(sp)}
+  const skiTarget=targets.some(p=>p.cats.some(id=>kindOf(catById(id))==='ski'));
+  const needArea=(ski||skiTarget)&&!areaHits.length;
+  if(!targets.length&&!hitsC.length&&!ski)return {text,generic:{name:guessName(text),done:false},targets:[],targets0:[],primary:[],ans:{},multi:{},addedOwned:{}};
+  let primary=[...new Set([...hitsC.map(c=>c.id),...targets.filter(p=>!p.cats.some(id=>hitsC.some(c=>c.id===id))).map(p=>p.cats[0])])].filter(id=>catById(id));
+  if(needArea)primary=primary.filter(id=>kindOf(catById(id))!=='ski');
+  return {text,targets:targets.map(p=>p.id),targets0:targets0.map(p=>p.id),primary,needArea,season,ski:ski||skiTarget,ans:{},multi:{},addedOwned:{}};
+}
+function scopeCats(prim){
+  const seen=new Set(prim),q=[...prim];
+  while(q.length){const id=q.shift();for(const p of S.products){if(p.enabled===false||p.type==='single'||p.cats.length<2||!p.cats.includes(id))continue;for(const o of p.cats)if(!seen.has(o)&&catById(o)){seen.add(o);q.push(o)}}}
+  return S.cats.map(c=>c.id).filter(id=>seen.has(id));
+}
+function ownCandidates(scope){
+  const today=todayISO();
+  return S.products.filter(p=>p.enabled!==false&&p.type!=='single'&&p.cats.some(id=>scope.includes(id))&&(p.type==='bundle'||!isRolling(p)||+p.days>=90||p.cats.length>1)
+    &&!S.owned.some(t=>t.prodId===p.id&&isISO(t.end)&&t.end>=today&&!Object.values(SESS&&SESS.addedOwned||{}).includes(t.id)));
+}
+const singleOf=c=>S.products.find(p=>p.type==='single'&&p.cats.includes(c.id));
+function setSingle(c,v){let p=singleOf(c);if(!p){p=Prod('p'+uid(),'Einzelpreis '+shortName(c),[c.id],v,{type:'single'});S.products.push(p)}p.price=Math.round(v*100)/100;c.touchedPrice=true}
+
+/* ================= Frage-Assistent: nachfragen ================= */
+const PER_SHORT={week:'Tage/Woche',month:'Tage/Monat',total:'Tage'};
+const FREQ={
+  city:[{l:'Täglich zur Arbeit/Uni (Mo–Fr)',v:{amount:5,per:'week',dist:'weekdays'}},{l:'Fast täglich, auch am Wochenende',v:{amount:6,per:'week',dist:'even'}},{l:'3–4× pro Woche',v:{amount:3.5,per:'week',dist:'even'}},{l:'1–2× pro Woche',v:{amount:1.5,per:'week',dist:'even'}},{l:'Ein paar Mal im Monat',v:{amount:3,per:'month',dist:'even'}},{l:'Selten',v:{amount:6,per:'total',dist:'even'}}],
+  train:[{l:'Ein paar Mal im Jahr',v:{amount:4,per:'total',dist:'even'}},{l:'Etwa 1× im Monat',v:{amount:1,per:'month',dist:'even'}},{l:'2–3× im Monat',v:{amount:2.5,per:'month',dist:'even'}},{l:'Jede Woche',v:{amount:1,per:'week',dist:'even'}},{l:'Ich pendle (3+× pro Woche)',v:{amount:4,per:'week',dist:'weekdays'}}],
+  scooter:[{l:'1–2× im Monat',v:{amount:1.5,per:'month',dist:'even'}},{l:'1–2× pro Woche',v:{amount:1.5,per:'week',dist:'even'}},{l:'3–4× pro Woche',v:{amount:3.5,per:'week',dist:'even'}},{l:'Fast täglich',v:{amount:6,per:'week',dist:'even'}}],
+  ski:[{l:'1–3 Tage',v:{amount:2,per:'total'}},{l:'4–7 Tage',v:{amount:5,per:'total'}},{l:'8–12 Tage',v:{amount:10,per:'total'}},{l:'13–20 Tage',v:{amount:16,per:'total'}},{l:'Mehr als 20',v:{amount:25,per:'total'}}],
+  generic:[{l:'1× im Monat',v:{amount:1,per:'month',dist:'even'}},{l:'2–3× im Monat',v:{amount:2.5,per:'month',dist:'even'}},{l:'1× pro Woche',v:{amount:1,per:'week',dist:'even'}},{l:'2–3× pro Woche',v:{amount:2.5,per:'week',dist:'even'}},{l:'Fast täglich',v:{amount:6,per:'week',dist:'even'}}]
+};
+function amountText(c,a){const k=kindOf(c),x=num(a),one=x==='1',T=one?'Tag':'Tage';if(c.per==='week')return `${x} ${T} pro Woche`;if(c.per==='month')return `${x} ${T} pro Monat`;return `${x} ${k==='ski'?(one?'Skitag':'Skitage'):k==='train'?(one?'Reisetag':'Reisetage'):T}`}
+function describeUsage(c){let t=amountText(c,+c.amount||0);if(c.multi)t+=` à ${num(+c.perDay||1)} ${(+c.perDay||1)===1?c.unit:c.units}`;const d={weekdays:'Mo–Fr',weekend:'am Wochenende',blocks:`am Stück (${num(+c.block||6)}-Tage-Blöcke)`}[c.dist];if(d)t+=', '+d;if(+c.away)t+=`, ${num(+c.away)} Wochen Pause`;if(isISO(c.from)||isISO(c.to))t+=`, ${fmtISO(c.from)||'…'}–${fmtISO(c.to)||'…'}`;return t}
+const verbOf=c=>kindOf(c)==='generic'?'nutzt':'fährst';
+function linkHint(c,prim){if(!c)return '';const names=S.products.filter(p=>p.enabled!==false&&p.type!=='single'&&p.cats.includes(c.id)&&(p.cats.length>1?p.cats.some(id=>prim.includes(id)):(!isRolling(p)||+p.days>=90))).map(p=>p.name);
+  return names.length?`Wichtig für ${names.length>1?names.slice(0,-1).join(', ')+' und '+names[names.length-1]:names[0]}.`:''}
+function freqQ(c,also){
+  const k=kindOf(c),s=SESS,opts=[];
+  const text=also?({train:'Fährst du auch Zug in Österreich (Fernverkehr, z. B. Linz, Salzburg, Graz)?',city:c.id==='wien'?'Fährst du auch mit den Öffis in Wien?':`Fährst du auch ${shortName(c)} (Regionalzug, Bus)?`,scooter:'Fährst du auch E-Scooter?',ski:`Fährst du auch in ${shortName(c)} Ski?`}[k]||`Nutzt du auch ${c.name}?`)
+    :({train:'Wie oft fährst du Zug (Fernverkehr in Österreich)?',city:c.id==='wien'?'Wie oft fährst du mit den Öffis in Wien?':`Wie oft fährst du ${shortName(c)}?`,scooter:'Wie oft fährst du E-Scooter (Lime)?',ski:`Wie viele Skitage planst du diese Saison in ${shortName(c)}?`}[k]||`Wie oft würdest du das nutzen (${esc(c.name)})?`);
+  if(also)opts.push({l:'Nein',apply(){c.enabled=false}});
+  const tr=trackerRate(c.id);
+  if(tr&&tr.days>=3&&k!=='ski')opts.push({l:`Laut Tracker: ~${num(tr.perWeek)} Tage/Woche`,hl:true,apply(){Object.assign(c,{enabled:true,touched:true,per:'week',amount:Math.round(tr.perWeek*4)/4,dist:'even'});if(c.multi)c.perDay=Math.max(1,Math.round(tr.perDay))}});
+  else if(c.touched&&c.enabled&&+c.amount>0)opts.push({l:`Wie bisher: ${amountText(c,+c.amount)}`,hl:true,apply(){c.enabled=true}});
+  for(const f of FREQ[k])opts.push({l:f.l,useSeg:true,apply(pd){Object.assign(c,f.v,{enabled:true,touched:true});if(c.multi&&pd!=null)c.perDay=pd}});
+  let seg=null;
+  if(c.multi&&k==='train')seg={label:'Pro Reisetag:',sfx:'',values:[{v:1,l:'eine Richtung'},{v:2,l:'hin & retour'}],cur:+c.perDay>=2?2:1};
+  else if(c.multi)seg={label:k==='city'?'Fahrten pro Tag:':'Pro Tag:',sfx:k==='city'?' Fahrten pro Tag':' pro Tag',values:[1,2,3,4].map(v=>({v,l:String(v)})),cur:Math.min(4,Math.max(1,Math.round(+c.perDay||2)))};
+  return {text,hint:also?linkHint(c,s.primary):(k==='ski'?'Ein Skitag = ein Tag auf der Piste in diesem Gebiet.':''),opts,seg,
+    input:{kind:'amount',value:+c.amount||'',per:c.per,apply(v,per,pd){if(!(v>=0))return false;Object.assign(c,{amount:v,per,enabled:true,touched:true});if(c.multi&&pd!=null)c.perDay=pd;return `${num(v)} ${PER_SHORT[per]}`}}};
+}
+function qdef(k){
+  const s=SESS,i=k.indexOf(':'),type=i<0?k:k.slice(0,i),id=i<0?null:k.slice(i+1),c=id?catById(id):null;
+  if(type==='g')return genericQ(id);
+  if(type==='area'){const sk=S.cats.filter(x=>kindOf(x)==='ski');return {text:'In welchem Skigebiet fährst du hauptsächlich?',opts:[...sk.map(x=>({l:shortName(x),apply(){s.primary=[...new Set([x.id,...s.primary.filter(id=>kindOf(catById(id))!=='ski')])];x.enabled=true;
+    const sp=s.season?seasonProduct(x):null;s.targets=[...(sp?[sp.id]:[]),...s.targets0.filter(t=>t!==(sp&&sp.id))]}})),
+    {l:'Ein anderes Skigebiet',apply(){s.generic={name:guessName(s.text),done:false};s.needArea=false;s.targets=[];s.targets0=[];s.ski=true}}]}}
+  if(!c&&id&&type!=='until')return null;
+  if(type==='freq')return freqQ(c,false);
+  if(type==='also')return freqQ(c,true);
+  if(type==='price'){const tr=kindOf(c)==='train',sp=singleOf(c),vals=tr?[15,30,50,70,100]:[3,5,8,12];
+    return {text:tr?'Was kostet eine typische Zugfahrt (eine Richtung, Normalpreis ohne Rabatt)?':`Was kostet eine Fahrt (${shortName(c)}) ungefähr?`,hint:tr?'Sparschiene-Preise zählen nicht, darauf gibt es keinen Vorteilscard-Rabatt.':'',
+      opts:[...(c.touchedPrice&&sp?[{l:`Wie bisher: ~${num(sp.price)} €`,hl:true,apply(){}}]:[]),...vals.map(v=>({l:`~${v} €`,apply(){setSingle(c,v)}}))],
+      input:{kind:'number',suffix:'€',step:'0.5',value:sp?sp.price:'',apply(v){if(!(v>0))return false;setSingle(c,v);return eur(v)}}}}
+  if(type==='away')return {text:`Wie viele Wochen im Jahr fährst du ${c.id==='wien'?'in Wien':shortName(c)} gar nicht (Urlaub, Homeoffice …)?`,hint:'Längere Pausen machen Monatskarten interessanter als eine Jahreskarte.',
+    opts:[...(typeof c.away==='number'?[{l:`Wie bisher: ${c.away?num(c.away)+' Wochen':'keine'}`,hl:true,apply(){}}]:[]),...[['Keine',0],['~2 Wochen',2],['~4 Wochen',4],['~6 Wochen',6],['~2 Monate',9]].map(([l,v])=>({l,apply(){c.away=v}}))]};
+  if(type==='season'){const {h0}=horizon(S);let y=new Date(h0).getUTCFullYear();if(h0>Date.UTC(y,9,31))y++;
+    return {text:'Fährst du das ganze Jahr oder nur in der warmen Jahreszeit?',opts:[{l:'Das ganze Jahr',apply(){c.from='';c.to=''}},{l:'Nur März bis Oktober',apply(){c.from=t2iso(Math.max(h0,Date.UTC(y,2,15)));c.to=`${y}-10-31`}}]}}
+  if(type==='dur')return {text:'Wie lange dauert eine Scooter-Fahrt meistens?',hint:'Richtwert: 1 € Entsperren + 0,30 € pro Minute. Prüf den Preis in der Lime-App.',
+    opts:[5,10,15,20].map(m=>({l:`${m} min`,apply(){setSingle(c,1+m*.3)}}))};
+  if(type==='alsoSki'){const rel=scopeCats(s.primary).filter(x=>!s.primary.includes(x)&&kindOf(catById(x))==='ski');
+    return {text:'Fährst du diese Saison auch woanders Ski?',hint:linkHint(catById(rel[0]),s.primary)||'',multi:{items:rel.map(x=>({id:x,l:shortName(catById(x))})),none:'Nein, nur dort',
+      done(sel){s.multi.alsoSki=sel;for(const x of rel){const cc=catById(x);cc.enabled=sel.includes(x)}return sel.length?sel.map(x=>shortName(catById(x))).join(', '):'Nein, nur dort'}}}}
+  if(type==='skiwhen')return {text:'Wie fährst du meistens Ski?',hint:'Wichtig für Mehrtageskarten (z. B. 6 Tage am Stück).',
+    opts:[['An Wochenenden / Tagesausflüge','weekend'],['Am Stück im Skiurlaub','blocks'],['Gemischt','even']].map(([l,d])=>({l,apply(){for(const x of scopeCats(s.primary)){const cc=catById(x);if(kindOf(cc)==='ski'){cc.dist=d;if(d==='blocks')cc.block=6}}}}))};
+  if(type==='owned'){const items=ownCandidates(scopeCats(s.primary));for(const pid of s.multi.owned||[])if(!items.some(p=>p.id===pid)){const p=S.products.find(x=>x.id===pid);if(p)items.push(p)}
+    return {text:'Hast du schon eines dieser Tickets?',hint:'Was du schon hast, rechne ich als bezahlt ein.',multi:{items:items.map(p=>({id:p.id,l:p.name})),none:'Nein, keins',
+      done(sel){s.multi.owned=sel;return sel.length?sel.map(pid=>(S.products.find(p=>p.id===pid)||{}).name).join(', '):'Nein, keins'}},
+      onEdit(){for(const oid of Object.values(s.addedOwned))S.owned=S.owned.filter(t=>t.id!==oid);s.addedOwned={};for(const kk of Object.keys(s.ans))if(kk.startsWith('until:'))delete s.ans[kk]}}}
+  if(type==='until'){const p=S.products.find(x=>x.id===id);if(!p)return null;const add=end=>{if(s.addedOwned[p.id])S.owned=S.owned.filter(t=>t.id!==s.addedOwned[p.id]);
+      const start=isRolling(p)?t2iso(iso2t(end)-(Math.round(+p.days||365)-1)*DAY):(p.from||todayISO());const oid=uid();S.owned.push({id:oid,prodId:p.id,name:p.name,cats:p.cats.slice(),price:+p.price,start,end});s.addedOwned[p.id]=oid};
+    const tT=iso2t(todayISO());
+    const opts=isRolling(p)?[3,6,9,12].map(m=>({l:`noch ~${m} Monate`,apply(){add(t2iso(addMonths(tT,m)))}})):[{l:`bis Saisonende (${fmtISO(p.to)})`,apply(){add(p.to)}}];
+    return {text:`Bis wann gilt dein Ticket „${esc(p.name)}“?`,opts,input:{kind:'date',value:'',apply(v){if(!isISO(v))return false;add(v);return 'bis '+fmtISO(v)}}}}
+  return null;
+}
+const baseName=n=>String(n).replace(/^(saison|jahres|monats)?(karte|abo|ticket|pass)\s+(für\s+(das\s+|die\s+|den\s+)?|in\s+|im\s+)?/i,'').replace(/[\s-]*(jahres|monats|wochen|saison)?(abo|abonnement|karte|ticket|mitgliedschaft|pass|card)$/i,'').trim()||String(n);
+function skiSeason(){const t=iso2t(todayISO()),d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth();
+  if(m>=6)return {from:t2iso(Math.max(t,Date.UTC(y,11,1))),to:`${y+1}-04-15`};
+  if(t<=Date.UTC(y,3,15))return {from:t2iso(t),to:`${y}-04-15`};
+  return {from:`${y}-12-01`,to:`${y+1}-04-15`}}
+function genericQ(id){
+  const s=SESS,g=s.generic;
+  const upd=()=>{if(!g.done)return;const c=catById(g.cid),pa=S.products.find(p=>p.id===g.aboId),ps=S.products.find(p=>p.id===g.singleId);
+    if(c)c.name=baseName(g.name);if(pa){pa.name=g.name;pa.price=g.abo;pa.days=g.days}if(ps){ps.name=`Einzeln (${baseName(g.name)})`;ps.price=g.single}};
+  if(id==='name')return {text:s.ski?'Welches Skigebiet und welche Karte?':'Das kenne ich noch nicht. Worum geht es genau?',hint:s.ski?'Zum Beispiel „Saisonkarte Ischgl“.':'Gib einen kurzen Namen, z. B. „Fitnessstudio-Jahresabo“.',input:{kind:'text',value:g.name,apply(v){g.name=String(v).trim()||'Mein Abo';upd();return g.name}}};
+  if(id==='abo')return {text:`Was kostet „${esc(g.name)}“?`,input:{kind:'number',suffix:'€',step:'1',value:g.abo||'',apply(v){if(!(v>0))return false;g.abo=v;upd();return eur(v)}}};
+  if(id==='days')return {text:'Wie lange gilt das?',opts:[['1 Monat',31],['3 Monate',92],['6 Monate',183],['1 Jahr',365]].map(([l,v])=>({l,apply(){g.days=v;upd()}})),
+    input:{kind:'number',suffix:'Tage',step:'1',value:g.days||'',apply(v){if(!(v>=1))return false;g.days=Math.round(v);upd();return `${g.days} Tage`}}};
+  if(id==='single')return {text:s.ski?'Und was kostet eine Tageskarte dort?':'Und was zahlst du ohne, pro Mal (Einzeleintritt, Einzelfahrt …)?',input:{kind:'number',suffix:'€',step:'0.5',value:g.single||'',apply(v){if(!(v>0))return false;g.single=v;
+    if(!g.done){const cid='c'+uid();S.cats.push(s.ski?Cat(cid,baseName(g.name),'Eigene','Skitag','Skitage',false,Object.assign({amount:8,per:'total',dist:'weekend'},skiSeason())):Cat(cid,baseName(g.name),'Eigene','Mal','Mal',false,{amount:1,per:'week'}));const ps=Prod('p'+uid(),`Einzeln (${baseName(g.name)})`,[cid],v,{type:'single'}),pa=Prod('p'+uid(),g.name,[cid],g.abo,{days:g.days});
+      S.products.push(ps,pa);Object.assign(g,{done:true,cid,aboId:pa.id,singleId:ps.id});s.primary=[cid];s.targets=[pa.id];s.targets0=[pa.id]}else upd();return eur(v)}}};
+  return null;
+}
+function catKeys(id,primary){
+  const c=catById(id),k=kindOf(c),K=['freq:'+id];if(!(c.enabled&&+c.amount>0))return K;
+  if(k==='train')K.push('price:'+id);
+  if(k==='city'&&c.id!=='wien'){const sp=singleOf(c);if(sp&&sp.est)K.push('price:'+id)}
+  if(k==='city'&&primary&&c.per==='week')K.push('away:'+id);
+  if(k==='scooter')K.push('season:'+id,'dur:'+id);
+  return K;
+}
+function questionKeys(s){
+  const K=[];
+  if(s.generic){K.push('g:name','g:abo','g:days','g:single');if(!s.generic.done)return K}
+  if(s.needArea){K.push('area');if(!('area' in s.ans))return K}
+  const prim=s.primary.filter(id=>catById(id));
+  for(const id of prim)K.push(...catKeys(id,true));
+  const scope=scopeCats(prim),rel=scope.filter(id=>!prim.includes(id));
+  const relSki=rel.filter(id=>kindOf(catById(id))==='ski'),relO=rel.filter(id=>kindOf(catById(id))!=='ski');
+  if(relSki.length){K.push('alsoSki');for(const id of (s.multi.alsoSki||[]))if(relSki.includes(id))K.push('freq:'+id)}
+  for(const id of relO){K.push('also:'+id);const c=catById(id);if(('also:'+id) in s.ans&&c.enabled&&+c.amount>0)K.push(...catKeys(id,false).filter(x=>!x.startsWith('freq:')))}
+  if(scope.some(id=>kindOf(catById(id))==='ski'))K.push('skiwhen');
+  if(!s.generic&&(ownCandidates(scope).length||(s.multi.owned||[]).length))K.push('owned');
+  if('owned' in s.ans)for(const pid of (s.multi.owned||[]))K.push('until:'+pid);
+  return K;
+}
+
+/* ================= Frage-Assistent: durchrechnen ================= */
+function scopeIdx(M,ids){const pi=ids.map(id=>M.idx.get(id)).filter(i=>i!=null);const comps=M.comps.filter(cp=>cp.cats.some(i=>pi.includes(i)));return {pi,comps,cats:[...new Set(comps.flatMap(cp=>cp.cats))]}}
+function optimizeScope(M,sc,o={}){let cost=0;const gb=[],res={};for(const cp of sc.comps){const r=optimizeComp(M,cp,o);cost+=r.cost;gb.push(...r.gb);Object.assign(res,r.res)}return {cost,gb,res}}
+function planItems(M,r,sc){
+  const items=[];
+  for(const g of r.gb){if(!g.count)continue;const p=g.p,s0=M.h0+g.a*DAY;
+    items.push({id:p.id,p,name:p.name,count:g.count,total:g.price,own:!!p.own,sub:p.type==='bundle'?`${num(g.used)} von ${num(g.cap)} Tagen verplant`:(isRolling(p)?'ab '+fmtDate(s0):validityText(p)),
+      tr:p.own||p.type==='bundle'?null:{s:t2iso(s0),e:t2iso(isRolling(p)?M.h0+(g.a+Math.round(+p.days||1)-1)*DAY:M.h0+g.b*DAY)}})}
+  for(const ci of sc.cats){const x=r.res[ci];if(!x)continue;const c=M.cats[ci],by=new Map();
+    for(const b of x.buys){if(!by.has(b.p.id))by.set(b.p.id,{id:b.p.id,p:b.p,name:b.p.name,count:0,total:0,own:!!b.p.own,list:[]});const e=by.get(b.p.id);e.count++;e.total+=b.price+b.resid;e.list.push(b)}
+    for(const e of by.values()){const p=e.p;e.sub=`${shortName(c)} · `+(isRolling(p)?(e.list.length===1?'ab ':'Start: ')+e.list.slice(0,3).map(b=>fmtDate(M.h0+b.s*DAY)).join(', ')+(e.list.length>3?' …':''):validityText(p));
+      if(e.list.some(b=>b.pr<1))e.sub+=e.list.length>1?' · letzte Karte anteilig gerechnet, sie läuft über den Zeitraum hinaus':' · anteilig gerechnet, läuft über den Zeitraum hinaus';
+      const rs=e.list.reduce((a,b)=>a+b.resid,0);if(rs>0.005)e.sub+=` · ${eur(e.total-rs)} Karte + ${eur(rs)} für ${p.cover==='percent'?'die rabattierten Tickets':'die Fahrten'}`;
+      e.tr=p.own?null:{s:t2iso(M.h0+e.list[0].s*DAY),e:t2iso(M.h0+e.list[0].e*DAY)};items.push(e)}
+    if(x.paygUses>0){const sp=M.single[ci];items.push({id:sp?sp.id:'single',name:sp?sp.name:'Einzel',count:x.paygUses,total:x.paygCost,single:true,sub:`${shortName(c)} · Ø ${eur(x.paygCost/x.paygUses)} pro ${c.unit}`})}}
+  return items;
+}
+const planText=items=>items.length?[...items.filter(i=>!i.single),...items.filter(i=>i.single)].map(i=>i.single?`${num(i.count)}× ${i.name}`:(i.count>1?i.count+'× ':'')+i.name).join(' + '):'nichts kaufen';
+const planKey=items=>items.filter(i=>!i.single).map(i=>i.id+'×'+i.count).sort().join('|')||'single';
+const inPlan=(items,pid)=>items.some(i=>i.id===pid&&i.count>0);
+function capInfo(c,h0,H){const {cand,span}=candidates(c,h0,H);return {C:cand.length,T:Math.min(cand.length,Math.round(Math.max(0,targetT(c,span,c.amount)))),span}}
+function amountFromDays(c,h0,H,days){const {span}=candidates(c,h0,H);if(!span)return 0;return c.per==='week'?days*7/span:c.per==='month'?days*30.4375/span:days}
+function deltaFor(prim,cid,pid,x){const M2=buildModel(S,{extra:{[cid]:x},promote:[pid]});const sc=scopeIdx(M2,prim);
+  return optimizeScope(M2,sc,{force:{[pid]:true}}).cost-optimizeScope(M2,sc,{exclude:new Set([pid])}).cost}
+function searchUp(prim,cid,pid,M){const c=catById(cid),{C,T}=capInfo(c,M.h0,M.H),maxX=C-T;if(maxX<=0)return {reach:false,full:true};
+  if(deltaFor(prim,cid,pid,maxX)>0.005)return {reach:false};let lo=0,hi=maxX;while(hi-lo>1){const m=(lo+hi)>>1;if(deltaFor(prim,cid,pid,m)<=0.005)hi=m;else lo=m}return {reach:true,days:hi,T}}
+function searchDown(prim,cid,pid,M){const c=catById(cid),{T}=capInfo(c,M.h0,M.H);if(T<=0)return null;if(deltaFor(prim,cid,pid,-T)<=0.005)return {always:true};
+  let lo=-T,hi=0;while(hi-lo>1){const m=Math.floor((lo+hi)/2);if(deltaFor(prim,cid,pid,m)<=0.005)hi=m;else lo=m}return {days:T+hi,T}}
+function needText(c,r,M){
+  if(!r)return '';if(r.full)return `${shortName(c)}: du nutzt schon jeden möglichen Tag`;if(!r.reach)return `${shortName(c)}: auch mit viel mehr Nutzung nicht`;
+  const per=c.multi?(+c.perDay||1):1,uses=r.days*per;
+  return `<b>${num(uses)} ${esc(dat(unitsOf(c,uses)))} mehr</b> ${kindOf(c)==='ski'?'in':'bei'} ${esc(shortName(c))} – dann ≈ ${amountText(c,amountFromDays(c,M.h0,M.H,r.T+r.days))} statt ${amountText(c,+c.amount)}`;
+}
+function needSentence(p,needs,M,V){
+  if(p.type==='bundle')return ` Passt eher, wenn du insgesamt nur um die ${num(+p.n||0)} ${p.bundleUnit==='use'?'Nutzungen':'Tage'} brauchst.`;
+  const ok=(needs||[]).filter(n=>n.r&&n.r.reach).map(n=>needText(n.c,n.r,M));
+  if(ok.length)return ` Würde sich rechnen mit ${ok.join(' <i>oder</i> ')}.`;
+  const unused=p.cats.map(catById).filter(c=>c&&!V.facts.some(f=>f.c.id===c.id));
+  if(unused.length)return ` Könnte sich nur rechnen, wenn du zusätzlich ${unused.map(c=>esc(shortName(c))).join(' oder ')} nutzt.`;
+  return ' Rechnet sich bei dir auch mit mehr Nutzung nicht, eine andere Kombination bleibt billiger.';
+}
+function computeVerdict(s){
+  let prim=s.primary.filter(id=>{const c=catById(id);return c&&c.enabled});
+  if(!prim.length)prim=scopeCats(s.primary).filter(id=>{const c=catById(id);return c&&c.enabled});
+  const M=buildModel(S),sc=scopeIdx(M,prim);if(!sc.cats.length)return null;
+  const best=optimizeScope(M,sc),bestItems=planItems(M,best,sc);
+  const facts=[];for(const ci of sc.cats){const c=M.cats[ci];let n=0;for(const x of M.usage[ci])n+=x;if(n)facts.push({c,n,pu:M.perUse[ci]})}
+  const owned=M.prods.filter(p=>p.own&&p.cats.some(id=>sc.cats.includes(M.idx.get(id))));
+  const used=new Set(facts.map(f=>M.idx.get(f.c.id)));
+  const longish=p=>p.type==='bundle'||!isRolling(p)||+p.days>=90||p.cats.length>1;
+  const cand=M.prods.filter(p=>p.type!=='single'&&!p.own&&p.cats.some(id=>used.has(M.idx.get(id)))&&(longish(p)||s.targets.includes(p.id)));
+  const variants=[];
+  for(const p of cand){const M2=buildModel(S,{promote:[p.id]}),sc2=scopeIdx(M2,prim),r=optimizeScope(M2,sc2,{force:{[p.id]:true}});variants.push({p,cost:r.cost,items:planItems(M2,r,sc2)})}
+  const exAll=new Set(M.prods.filter(p=>p.type!=='single'&&!p.own).map(p=>p.id)),rE=optimizeScope(M,sc,{exclude:exAll});
+  variants.push({single:true,cost:rE.cost,items:planItems(M,rE,sc)},{best:true,cost:best.cost,items:bestItems});
+  const targets=s.targets.map(id=>S.products.find(p=>p.id===id)).filter(p=>p&&p.type!=='single'&&p.enabled!==false&&p.cats.some(id=>sc.cats.includes(M.idx.get(id))));
+  const tA=targets.map(T=>{
+    const inB=inPlan(bestItems,T.id),off=optimizeScope(M,sc,{exclude:new Set([T.id])}),v=variants.find(x=>x.p&&x.p.id===T.id);
+    const tc=T.cats.map(id=>M.idx.get(id)).filter(i=>i!=null&&sc.cats.includes(i));
+    const a={T,inB,off,offItems:planItems(M,off,sc),on:v?v.cost:best.cost,onItems:v?v.items:bestItems};
+    const usedT=tc.filter(ci=>used.has(ci));
+    if(inB){a.saving=off.cost-best.cost;const mci=usedT.find(ci=>prim.includes(M.cats[ci].id))??usedT[0];if(mci!=null){const c=M.cats[mci];a.buffer={c,r:searchDown(prim,c.id,T.id,M)}}}
+    else{a.extra=a.on-best.cost;a.needs=(usedT.length?usedT:tc).map(ci=>({c:M.cats[ci],r:searchUp(prim,M.cats[ci].id,T.id,M)}))}
+    if(T.type==='pass'&&T.cats.length===1){const ci=M.idx.get(T.cats[0]);if(ci!=null){const pu=M.perUse[ci],sv=isFinite(pu)?perUseSaving(T,pu):0;if(sv>0)a.be={n:Math.ceil(T.price/sv),c:M.cats[ci]}}}
+    a.ownedNow=S.owned.find(t=>t.prodId===T.id&&isISO(t.end)&&t.end>=todayISO());
+    return a});
+  for(const a of tA)if(a.inB)variants.push({cost:a.off.cost,items:a.offItems});
+  const others=[];
+  for(const it of bestItems){if(it.single||it.own||s.targets.includes(it.id))continue;const ex=optimizeScope(M,sc,{exclude:new Set([it.id])});others.push({p:it.p,inB:true,saving:ex.cost-best.cost})}
+  for(const v of variants){if(!v.p||(v.p.cats.length<2&&v.p.type!=='bundle'))continue;if(inPlan(bestItems,v.p.id)||s.targets.includes(v.p.id))continue;
+    const tc=v.p.cats.map(id=>M.idx.get(id)).filter(i=>i!=null&&used.has(i));
+    others.push({p:v.p,inB:false,extra:v.cost-best.cost,needs:tc.map(ci=>({c:M.cats[ci],r:searchUp(prim,M.cats[ci].id,v.p.id,M)}))})}
+  return {M,sc,prim,best,bestItems,facts,owned,variants,tA,others};
+}
+
+/* ================= Frage-Assistent: Oberfläche ================= */
+const EXAMPLES=['Lohnt sich die Jahreskarte für die Wiener Öffis?','Lohnt sich das KlimaTicket Ö?','Lohnt sich die Saisonkarte in Kitzbühel?','Jahreskarte oder KlimaTicket?','Lohnt sich die Vorteilscard?','Lohnt sich die SuperSkiCard?','Lohnt sich LimePrime?','Lohnt sich ein Fitnessstudio-Jahresabo?'];
+let SESS=null;
+function startScreen(){
+  const rec=(S.ui.recent||[]).filter(x=>!EXAMPLES.includes(x)).slice(0,4);
+  return `<div class="card askcard"><h2 class="asktitle">Was willst du wissen?</h2>
+    <p class="muted">Stell eine Frage. Ich frage kurz nach, wie du unterwegs bist, und rechne alle Alternativen durch: Kombi-Tickets, Rabattkarten, Monats- und Tageskarten, Saisonkarten.</p>
+    <div class="askbox"><input id="askq" type="text" placeholder="z. B. Lohnt sich die Jahreskarte für die Wiener Öffis?" enterkeyhint="go" autocomplete="off"><button class="btn pri" data-act="ask">Fragen</button></div>
+    <div class="opts" style="margin-top:12px">${EXAMPLES.map(e=>`<button class="opt" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+    ${rec.length?`<p class="muted small" style="margin:14px 0 6px">Zuletzt gefragt</p><div class="opts">${rec.map(e=>`<button class="opt" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div>`:''}</div>`;
+}
+function introText(s){
+  if(s.generic&&!s.generic.done)return 'Dazu habe ich noch keine Preise. Erzähl mir kurz, worum es geht, dann rechne ich es durch.';
+  const T=s.targets.map(id=>S.products.find(p=>p.id===id)).filter(Boolean);
+  let h=T.length>1?`Du willst wissen, was besser ist: <b>${T.map(p=>esc(p.name)).join('</b> oder <b>')}</b>.`:T.length?`Du willst wissen, ob sich <b>${esc(T[0].name)}</b> für dich lohnt.`:
+    (s.needArea&&!('area' in s.ans)?'Du willst wissen, was sich beim Skifahren lohnt.':`Du willst wissen, was sich bei <b>${s.primary.map(id=>esc(shortName(catById(id)))).join(', ')}</b> am meisten lohnt.`);
+  if(s.needArea&&!('area' in s.ans))return h+' Zuerst: wo?';
+  const scope=scopeCats(s.primary),cand=S.products.filter(p=>p.enabled!==false&&p.type!=='single'&&p.cats.some(id=>scope.includes(id))&&!T.includes(p));
+  if(cand.length)h+=` Ich rechne dafür auch alle Alternativen durch: ${cand.map(p=>esc(p.name)).join(', ')} und Einzeltickets.`;
+  const own=S.owned.filter(t=>isISO(t.end)&&t.end>=todayISO()&&t.cats.some(id=>scope.includes(id))&&!Object.values(s.addedOwned||{}).includes(t.id));
+  if(own.length)h+=` Berücksichtigt: du hast schon ${own.map(t=>`${esc(t.name)} (bis ${fmtISO(t.end)})`).join(', ')}.`;
+  return h+' Ein paar kurze Fragen:';
+}
+function renderInputs(k,q){
+  let h='<div class="answer">';
+  if(q.seg){const cur=UI.seg[k]??q.seg.cur;h+=`<div class="seglabel">${q.seg.label} <span class="seg">${q.seg.values.map(v=>`<button data-qseg="${v.v}" class="${v.v==cur?'on':''}">${esc(v.l)}</button>`).join('')}</span></div>`}
+  if(q.opts&&q.opts.length)h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt${o.hl?' hl':''}" data-qopt="${i}">${esc(o.l)}</button>`).join('')}</div>`;
+  if(q.multi){const sel=UI.msel[k]||(SESS.multi[k.split(':')[0]]||[]).slice();UI.msel[k]=sel;
+    h+=`<div class="opts">${q.multi.items.map(it=>`<button class="opt${sel.includes(it.id)?' sel':''}" data-qmulti="${it.id}" aria-pressed="${sel.includes(it.id)}">${sel.includes(it.id)?'✓ ':''}${esc(it.l)}</button>`).join('')}</div>
+      <div class="row"><button class="btn pri" data-qmdone>${sel.length?'Weiter':esc(q.multi.none)}</button></div>`}
+  if(q.input){const i=q.input;
+    if(i.kind==='amount')h+=`<div class="row small"><span class="muted">oder genau:</span><input type="number" id="qin" min="0" step="0.5" value="${esc(i.value)}" style="width:80px"><select id="qin2">${Object.entries(PER).map(([a,b])=>`<option value="${a}"${i.per===a?' selected':''}>${b}</option>`).join('')}</select><button class="btn sm" data-qok>OK</button></div>`;
+    else if(i.kind==='text')h+=`<div class="row"><input type="text" id="qin" value="${esc(i.value)}" style="flex:1"><button class="btn pri" data-qok>OK</button></div>`;
+    else if(i.kind==='date')h+=`<div class="row small"><span class="muted">oder Datum:</span><input type="date" id="qin" value="${esc(i.value)}"><button class="btn sm" data-qok>OK</button></div>`;
+    else h+=`<div class="row${q.opts?' small':''}">${q.opts?'<span class="muted">oder genau:</span>':''}<input type="number" id="qin" min="0" step="${i.step||'1'}" value="${esc(i.value)}" style="width:100px"> ${esc(i.suffix||'')}<button class="btn ${q.opts?'sm':'pri'}" data-qok>OK</button></div>`}
+  return h+'</div>';
+}
+function renderAsk(){
+  const el=$('#ask');
+  if(!SESS){el.innerHTML=startScreen();return}
+  const s=SESS;let h=`<div class="chat"><div class="msg me first">${esc(s.text)}</div><div class="msg bot">${introText(s)}</div>`;
+  let cur=null;
+  for(const k of questionKeys(s)){const q=qdef(k);if(!q)continue;
+    if(k in s.ans)h+=`<div class="msg bot past">${q.text}</div><button class="msg me" data-qedit="${esc(k)}" title="Antwort ändern">${esc(s.ans[k])}<span class="edit" aria-hidden="true">✎</span></button>`;
+    else{cur={k,q};break}}
+  if(cur)h+=`<div class="msg bot" id="curq">${cur.q.text}${cur.q.hint?`<div class="hint">${esc(cur.q.hint)}</div>`:''}</div>${renderInputs(cur.k,cur.q)}`;
+  h+=`</div>`;
+  if(!cur)h+=`<div id="verdict"></div><p class="muted small">Etwas anders? Tipp oben auf eine deiner Antworten, um sie zu ändern. Die Rechnung passt sich sofort an.</p>`;
+  h+=`<div class="row" style="margin-top:12px"><button class="btn" data-act="newq">Neue Frage stellen</button></div>`;
+  el.innerHTML=h;el.dataset.cur=cur?cur.k:'';
+  if(cur&&cur.q.input&&!(cur.q.opts&&cur.q.opts.length)){const i=$('#qin');if(i)i.focus({preventScroll:true})}
+  if(!cur)renderVerdict();
+}
+function answerQ(k,label){SESS.ans[k]=label;delete UI.seg[k];delete UI.msel[k];S.ui.sess=SESS;save();renderAsk();
+  requestAnimationFrame(()=>{const t=document.getElementById('curq')||document.getElementById('verdict');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})}
+function startAsk(text){
+  text=String(text||'').trim();if(!text)return;
+  SESS=parseQuestion(text);S.ui.sess=SESS;S.ui.chartCatQ='';UI.seg={};UI.msel={};S.ui.recent=[text,...(S.ui.recent||[]).filter(x=>x!==text)].slice(0,8);save();renderAsk();scrollTo(0,0);
+}
+function renderVerdict(){
+  const box=$('#verdict');if(!box)return;const s=SESS,V=computeVerdict(s);
+  if(!V){box.innerHTML=`<div class="card vcard info"><h2>Nichts zu kaufen</h2><p>Du hast keine Nutzung angegeben, dann lohnt sich auch kein Ticket.</p></div>`;return}
+  const {M,best,bestItems,tA}=V;let cls='info',head='',lead='';
+  const close=(x,base)=>x<Math.max(25,.05*base);
+  if(!tA.length){head=V.facts.some(f=>kindOf(f.c)==='ski')?'So fährst du am günstigsten Ski':'So kommst du am günstigsten weg';
+    lead=`Am billigsten für dich: <b>${esc(planText(bestItems))}</b>, insgesamt <b>${eur0(best.cost)}</b> im Planungszeitraum.`;
+    if(s.season&&s.needArea){const c=catById(s.primary.find(id=>kindOf(catById(id))==='ski'));if(c&&!seasonProduct(c))lead+=` Eine eigene Saisonkarte nur für ${esc(shortName(c))} kenne ich nicht. Unter „Preise“ kannst du sie anlegen, dann rechne ich sie mit.`}}
+  else if(tA.length===1){const a=tA[0],T=a.T;
+    if(a.inB){cls='yes';head=close(a.saving,a.off.cost)?`Ja, aber knapp: ${T.name} lohnt sich.`:`Ja, ${T.name} lohnt sich für dich.`;
+      lead=`Mit ${esc(T.name)} zahlst du insgesamt <b>${eur0(best.cost)}</b>. Ohne wäre das Günstigste ${esc(planText(a.offItems))} für ${eur0(a.off.cost)}. Du sparst also <b>${eur0(a.saving)}</b>.`;
+      if(a.buffer&&a.buffer.r){const c=a.buffer.c,r=a.buffer.r;if(r.always)lead+=` Das bleibt auch bei viel weniger Nutzung so.`;
+        else{const thr=amountFromDays(c,M.h0,M.H,r.days),n=r.days*(c.multi?(+c.perDay||1):1);
+          lead+=num(thr)==='0'?` Das rechnet sich schon ab <b>${num(n)} ${esc(dat(unitsOf(c,n)))}</b> im ganzen Zeitraum.`:` Das bleibt so, solange du mindestens <b>${amountText(c,thr)}</b> ${verbOf(c)} (du planst ${amountText(c,+c.amount)}).`}}}
+    else{cls='no';head=close(a.extra,best.cost)?`Eher nein, ${T.name} ist knapp zu teuer.`:`Nein, ${T.name} lohnt sich für dich nicht.`;
+      lead=`Mit ${esc(T.name)} würdest du insgesamt ${eur0(a.on)} zahlen. Billiger ist <b>${esc(planText(bestItems))}</b> für <b>${eur0(best.cost)}</b>, also ${eur0(a.extra)} weniger.`;
+      lead+=needSentence(a.T,a.needs,M,V)}
+    if(a.ownedNow)lead=`Du hast ${esc(T.name)} schon bis ${fmtISO(a.ownedNow.end)}, das ist eingerechnet. `+lead}
+  else{const so=tA.slice().sort((x,y)=>x.on-y.on),W=so[0];cls=W.inB?'yes':'info';head=`${W.T.name} ist die bessere Wahl.`;
+    lead=so.map(a=>`${esc(a.T.name)}: insgesamt <b>${eur0(a.on)}</b> <span class="muted">(${esc(planText(a.onItems))})</span>`).join('<br>');
+    lead+=`<br>Unterschied: <b>${eur0(so[1].on-W.on)}</b> zugunsten von ${esc(W.T.name)}.`;
+    if(W.inB&&W.buffer&&W.buffer.r&&!W.buffer.r.always){const c=W.buffer.c;lead+=` Das bleibt so, solange du mindestens <b>${amountText(c,amountFromDays(c,M.h0,M.H,W.buffer.r.days))}</b> ${esc(shortName(c))} ${verbOf(c)} (du planst ${amountText(c,+c.amount)}).`}
+    if(!W.inB)lead+=` Noch billiger wäre aber: <b>${esc(planText(bestItems))}</b> für ${eur0(best.cost)}.`}
+  let h=`<div class="card vcard ${cls}"><div class="vhead"><span class="ico ${cls==='yes'?'y':cls==='no'?'n':'i'}" aria-hidden="true">${cls==='yes'?'✓':cls==='no'?'✗':'€'}</span><h2>${esc(head)}</h2></div><p class="lead">${lead}</p></div>`;
+  // Bester Plan
+  h+=`<div class="card"><h2>Dein günstigster Plan <small>· ${fmtDate(M.h0)}–${fmtDate(M.h0+(M.H-1)*DAY)}</small></h2><ul class="lines">${bestItems.map(i=>`<li><span class="cnt">${num(i.count)}×</span><div class="nm"><b>${esc(i.name)}</b>${i.p&&i.p.est?'<span class="tag">≈</span>':''}<div class="sub">${esc(i.sub||'')}</div></div><div style="text-align:right"><div class="amt">${eur(i.total)}</div>${i.tr?`<button class="btn sm ghost" style="color:var(--accent-ink)" data-act="own" data-prod="${i.id}" data-s="${i.tr.s}" data-e="${i.tr.e}" title="Als gekauftes Ticket im Tracker anlegen">+ Tracker</button>`:''}</div></li>`).join('')||'<li class="muted">Nichts kaufen.</li>'}
+    <li><span class="cnt"></span><div class="nm"><b>Summe</b></div><div class="amt">${eur(best.cost)}</div></li></ul></div>`;
+  // Gedankengang
+  const B=[];
+  for(const f of V.facts){B.push(`<b>${esc(shortName(f.c))}:</b> ${esc(describeUsage(f.c))} → ca. ${num(f.n)} ${esc(unitsOf(f.c,f.n))} im Zeitraum${isFinite(f.pu)?`, einzeln wären das ${eur0(f.n*f.pu)}`:''}.`)}
+  for(const p of V.owned)B.push(`<b>${esc(p.name.replace(' (hast du)',''))}</b> hast du schon (bis ${fmtISO(p.to)}), das rechne ich als bezahlt ein.`);
+  for(const a of tA)if(a.be){const c=a.be.c,T=a.T,per=c.multi?(+c.perDay||1):1;let rate='';
+    if(isRolling(T)&&+T.days>=28){const d=a.be.n/per/(+T.days/7);if(d>=.5)rate=` (≈ ${num(d)} Tage pro Woche${c.multi?` à ${num(per)} ${per===1?c.unit:c.units}`:''})`}
+    B.push(`<b>${esc(T.name)}</b> kostet ${eur(T.price)} und ist ab <b>${num(a.be.n)} ${esc(dat(unitsOf(c,a.be.n)))}</b> ${windowText(T)}${rate} billiger als ${T.cover==='percent'?'Tickets zum Normalpreis':'Einzeltickets'}.`)}
+  for(const o of V.others){
+    if(o.inB)B.push(`<b>${esc(o.p.name)}</b> gehört in deinen besten Plan und spart dir ${eur0(o.saving)}.`);
+    else B.push(`<b>${esc(o.p.name)}</b> (${eur0(o.p.price)}) wäre ${eur0(o.extra)} teurer.${needSentence(o.p,o.needs,M,V)}`)}
+  h+=`<div class="card"><h2>Was ich durchgerechnet habe</h2><ul class="steps">${B.map(b=>`<li>${b}</li>`).join('')}</ul></div>`;
+  // Varianten
+  const seen=new Map();for(const v of V.variants){const key=planKey(v.items);const e=seen.get(key);
+    if(!e)seen.set(key,Object.assign({},v));else{if(v.best){e.items=v.items;e.best=true}if(v.single)e.single=true;e.cost=Math.min(e.cost,v.cost)}}
+  const rows=[...seen.values()].sort((a,b)=>a.cost-b.cost).slice(0,8);
+  h+=`<div class="card"><h2>Alle Varianten im Vergleich</h2><table class="t"><thead><tr><th>Variante</th><th class="r">Kosten</th><th class="r">vs. beste</th></tr></thead><tbody>${rows.map(r=>{const d=r.cost-best.cost,tags=[];
+      if(Math.abs(d)<.005)tags.push('<span class="tag good-tag">✓ billigste</span>');if(s.targets.some(t=>inPlan(r.items,t)))tags.push('<span class="tag">deine Frage</span>');if(r.single)tags.push('<span class="tag">nur Einzel</span>');
+      return `<tr><td>${esc(planText(r.items))} ${tags.join('')}</td><td class="r">${eur0(r.cost)}</td><td class="r">${Math.abs(d)<.005?'–':'+'+eur0(d)}</td></tr>`}).join('')}</tbody></table></div>`;
+  h+=`<div class="card" id="qchart"></div>`;
+  h+=`<p class="muted small">Preise Stand 9.12.2026, <span class="tag">≈</span> = Schätzwert. Alles anpassbar unter „Preise“, deine Angaben siehst du unter „Profil“.</p>`;
+  box.innerHTML=h;
+  LASTV={M,ids:V.sc.cats.filter(ci=>M.usage[ci].some(x=>x>0)).map(ci=>M.cats[ci].id),def:V.prim[0]};
+  renderChart(M,'qchart','chartCatQ',LASTV.ids,LASTV.def);
+}
+let LASTV=null;
+
+
+/* ================= Frage-Assistent: Bedienung ================= */
+function curQ(){const el=$('#ask');const k=el&&el.dataset.cur;if(!k)return null;const q=qdef(k);return q?{k,q}:null}
+function segSuffix(q,pd){const sv=q.seg&&q.seg.values.find(v=>v.v==pd);return sv?' · '+sv.l+(q.seg.sfx||''):''}
+function handleAskClick(b){
+  const d=b.dataset;if(!SESS)return false;
+  if(d.qedit!=null){const k=d.qedit,q=qdef(k);delete SESS.ans[k];if(q&&q.onEdit)q.onEdit();S.ui.sess=SESS;save();renderAsk();
+    requestAnimationFrame(()=>{const t=document.getElementById('curq');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})});return true}
+  const cur=curQ();if(!cur)return false;const {k,q}=cur;
+  const pd=q.seg?(UI.seg[k]??q.seg.cur):null;
+  if(d.qseg!=null){UI.seg[k]=+d.qseg;renderAsk();return true}
+  if(d.qopt!=null){const o=q.opts[+d.qopt];if(!o)return true;o.apply(pd);answerQ(k,o.l+(o.useSeg?segSuffix(q,pd):''));return true}
+  if(d.qmulti!=null){const sel=UI.msel[k]||[];const i=sel.indexOf(d.qmulti);if(i<0)sel.push(d.qmulti);else sel.splice(i,1);UI.msel[k]=sel;renderAsk();return true}
+  if(d.qmdone!=null){const lab=q.multi.done((UI.msel[k]||[]).slice());answerQ(k,lab);return true}
+  if(d.qok!=null){submitInput();return true}
+  return false;
+}
+function submitInput(){
+  const cur=curQ();if(!cur||!cur.q.input)return;const {k,q}=cur,i=q.input,el=$('#qin');if(!el)return;
+  const v=i.kind==='text'||i.kind==='date'?el.value:(el.value===''?NaN:+String(el.value).replace(',','.'));
+  const per=$('#qin2')?$('#qin2').value:undefined,pd=q.seg?(UI.seg[k]??q.seg.cur):null;
+  const lab=i.apply(v,per,pd);if(lab===false){el.classList.add('err');el.focus();return}
+  answerQ(k,lab+(i.kind==='amount'?segSuffix(q,pd):''));
+}
+function newQuestion(){SESS=null;S.ui.sess=null;save();renderAsk();scrollTo(0,0)}
+
 /* ================= Ereignisse ================= */
-function setTab(t){S.ui.tab=t;save();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
-  if(t==='tracker')renderTracker();if(t==='rechner')scheduleCalc();else setSticky(null);scrollTo(0,0)}
+function setTab(t){if(!document.getElementById('tab-'+t))t='fragen';S.ui.tab=t;save();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t));
+  if(t==='fragen')renderAsk();if(t==='tracker')renderTracker();if(t==='preise')renderPrices();if(t==='rechner'){renderUsage();scheduleCalc()}else setSticky(null);scrollTo(0,0)}
 function readVal(el){if(el.type==='checkbox')return el.checked;if(el.type==='number')return el.value===''?'':+el.value;return el.value}
 function onEdit(e){
   const el=e.target,ds=el.dataset;if(!ds)return;const v=readVal(el),chg=e.type==='change';
@@ -805,7 +1284,7 @@ function onEdit(e){
     else{if((ds.f==='from'||ds.f==='to')&&v!==''&&!isISO(v))return;p[ds.f]=v}
     save();scheduleCalc();if(chg&&ds.rr==='prices')renderPrices();return}
   if(ds.ce){const c=catById(ds.ce);if(!c)return;c[ds.f]=v;save();if(chg){renderUsage();scheduleCalc()}return}
-  if(ds.sui){S.ui[ds.sui]=v;save();if(chg)renderResults();return}
+  if(ds.sui){S.ui[ds.sui]=v;save();if(chg){if(ds.sui==='chartCatQ'){if(LASTV)renderChart(LASTV.M,'qchart','chartCatQ',LASTV.ids,LASTV.def)}else renderResults()}return}
   if(ds.ui){
     if(ds.ui==='trDate'){if(isISO(v)){UI.trDate=v;if(chg)renderTracker()}return}
     const k=ds.ui.split('.')[1],o=UI.own;
@@ -815,10 +1294,19 @@ function onEdit(e){
   }
 }
 document.addEventListener('input',onEdit);document.addEventListener('change',onEdit);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  if(e.target.id==='askq'){e.preventDefault();startAsk(e.target.value);return}
+  if(e.target.id==='qin'||e.target.id==='qin2'){e.preventDefault();submitInput()}
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab){setTab(b.dataset.tab);return}
+  if(b.dataset.ex!=null){startAsk(b.dataset.ex);return}
+  if(b.closest('#ask')&&handleAskClick(b))return;
   const a=b.dataset.act;if(!a)return;
+  if(a==='ask'){startAsk(($('#askq')||{}).value);return}
+  if(a==='newq'){newQuestion();return}
   if(a==='inc'){addLog(isISO(UI.trDate)?UI.trDate:todayISO(),b.dataset.id,+b.dataset.n);save();renderTracker();renderUsage();return}
   if(a==='delLog'){S.log=S.log.filter(x=>!(x.d===b.dataset.d&&x.c===b.dataset.c));save();renderTracker();return}
   if(a==='fromTracker'){const c=catById(b.dataset.id),r=trackerRate(b.dataset.id);if(!c||!r)return;
@@ -839,13 +1327,15 @@ document.addEventListener('click',e=>{
   if(a==='addProd'){const cid=b.dataset.cat||(S.cats[0]&&S.cats[0].id);S.products.push(Prod('p'+uid(),'Neues Ticket',cid?[cid]:[],50,{days:30}));save();renderPrices();scheduleCalc();return}
   if(a==='delProd'){const p=S.products.find(x=>x.id===b.dataset.id);if(!p||!confirm(`Ticket „${p.name}“ löschen?`))return;S.products=S.products.filter(x=>x!==p);save();renderPrices();scheduleCalc();return}
   if(a==='reset'){if(!confirm('Bereiche, Tickets, Preise und Nutzungsangaben auf Standard zurücksetzen? Tracker-Einträge und deine Tickets bleiben erhalten.'))return;
-    const d=defaults();S.cats=d.cats;S.products=d.products;S.horizon=d.horizon;save();renderAll();return}
+    const d=defaults();S.cats=d.cats;S.products=d.products;S.horizon=d.horizon;SESS=null;S.ui.sess=null;save();renderAll();return}
   if(a==='export'){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=`lohnt-sichs-${todayISO()}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
   if(a==='import'){$('#importFile').click();return}
 });
 $('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const s=JSON.parse(r.result);if(!Array.isArray(s.cats)||!Array.isArray(s.products))throw 0;S=migrate(s);save();renderAll();alert('Import erfolgreich.')}catch(err){alert('Die Datei konnte nicht gelesen werden.')}e.target.value=''};r.readAsText(f)});
-function renderAll(){renderUsage();renderPrices();renderTracker();setTab(S.ui.tab||'rechner');scheduleCalc()}
+  r.onload=()=>{try{const s=JSON.parse(r.result);if(!Array.isArray(s.cats)||!Array.isArray(s.products))throw 0;S=migrate(s);restoreSess();save();renderAll();alert('Import erfolgreich.')}catch(err){alert('Die Datei konnte nicht gelesen werden.')}e.target.value=''};r.readAsText(f)});
+function restoreSess(){const s=S.ui.sess;if(s&&s.text&&Array.isArray(s.primary)){SESS=Object.assign({targets:[],targets0:s.targets||[],ans:{},multi:{},addedOwned:{}},s);S.ui.sess=SESS}else{SESS=null;S.ui.sess=null}}
+function renderAll(){setTab(S.ui.tab||'fragen')}
+restoreSess();
 renderAll();
 </script>
 </body>
